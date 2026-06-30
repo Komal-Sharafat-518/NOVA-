@@ -1,22 +1,71 @@
+# ===========================
 # Environment Variables
+# ===========================
 .env
 .env.*
+.envrc
 
+# ===========================
 # Python
+# ===========================
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*$py.class
+*.so
 
-# Virtual Environment
+# Virtual Environments
 venv/
 .venv/
+env/
+ENV/
 
+# Python cache & testing
+.pytest_cache/
+.mypy_cache/
+.pyre/
+.pytype/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ===========================
+# Node.js
+# ===========================
+node_modules/
+npm-debug.log*
+
+# ===========================
 # VS Code
+# ===========================
 .vscode/
 
+# ===========================
 # Logs
+# ===========================
 *.log
 
-# OS Files
+# ===========================
+# Database
+# ===========================
+*.db
+db.sqlite3
+db.sqlite3-journal
+
+# ===========================
+# Operating System
+# ===========================
 .DS_Store
 Thumbs.db
+
+# ===========================
+# Build / Distribution
+# ===========================
+dist/
+build/
+*.egg-info/
+
+# ===========================
+# Jupyter
+# ===========================
+.ipynb_checkpoints/
