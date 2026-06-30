@@ -131,3 +131,19 @@ Nova is an evolving project.
 Every week I improve it by adding new features, fixing bugs, and applying the new technologies I learn throughout my journey in Artificial Intelligence and Software Engineering.
 
 This repository documents that journey from the very first version to a fully-featured AI-powered personal operating system.
+## 📸 Dashboard
+
+![Dashboard](assets/screenshots/dashboard.png)
+![Login](assets/screenshots/login.png)
+![Accounts](assets/screenshots/accounts.png)
+![Daily-Brief](assets/screenshots/daily-brief.png)
+![Focus](assets/screenshots/focus.png)
+![Habit](assets/screenshots/habit-1.png)
+![Habit](assets/screenshots/habit-2.png)
+![Habit](assets/screenshots/habit-heatmap.pngpng)
+![Habit](assets/screenshots/habit-statistics.png)
+![NOVA-Chatbot]![Habit](assets/screenshots/NOVA-chatbot.png)
+![Tasks](assets/screenshots/tasks.png)
+![Reflection](assets/screenshots/reflection-1.png)
+![Reflection](assets/screenshots/reflection-2.png)
+![Reflection](assets/screenshots/reflection-3.png)
