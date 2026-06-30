@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2/tsparticles.slim.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" ent="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate">
+  <script>
+    const token = localStorage.getItem("nova_token");
+
+    if (!token) {
+      window.location.replace("login.html");
+    }
+  </script>
+  <title>Nova — Task Manager</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js?v=2" defer></script>
+  <script src="app.js" defer></script>
+  
+</head>
+ 
+
+<body>
+
+<div class="app">
+  
+
+
+
+  <!-- ========================= SIDEBAR ========================= -->
+  <aside class="sidebar">
+<div class="logo">
+  <img src="logo.png" alt="Nova" style="width:140px;object-fit:contain;">
+</div>
+
+    <div class="nav-section">Main</div>
+
+    <a class="nav-item active" onclick="showPage('dashboard')">
+      ■ Dashboard
+    </a>
+
+    <a class="nav-item" onclick="showPage('tasks')">
+      ○ Tasks
+      <span class="nav-badge" id="nav-pending-badge">0</span>
+    </a>
+
+    <a class="nav-item" onclick="showPage('focus')">
+      ⏳ Focus
+    </a>
+
+   <a class="nav-item"
+   href="brief.html"
+   onclick="sessionStorage.setItem('novaPage','brief')">
+   ☀ Daily Brief
+</a>
+    <a class="nav-item" onclick="showPage('evening')">
+      🌙 Reflection
+    <a class="nav-item" href="habit.html">
+      ⏰ Habit Tracker
+    </a>
+
+    <a href="nova.html" class="nav-item">
+  <span class="nav-icon">🤖</span>
+  <span class="nav-text">Nova AI</span>
+</a>
+
+    <a class="nav-item" onclick="showPage('account')">
+  👤 My Account
+</a>
+
+<div class="nav-section" style="margin-top:12px">System</div>
+
+<a class="nav-item" onclick="loadAllData()">
+  ↻ Refresh
+</a>
+
+  </aside>
+
+  <!-- ========================= MAIN ========================= -->
+  <main class="main">
+    <section id="brief-page" class="page-section" style="display:none;">
+
+  <div class="brief-page">
+
+    <h1>☀ Daily Brief</h1>
+
+    <div id="brief-content"></div>
+
+  </div>
+
+</section>
+
+    <!-- ====================================================== -->
+    <!-- DASHBOARD PAGE -->
+    <!-- ====================================================== -->
+
+    <div class="page active" id="page-dashboard">
+
+      <div class="topbar">
+
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle" id="dash-subtitle">
+            Loading your overview...
+          </div>
+        </div>
+
+        <div class="topbar-right">
+
+          <!-- NEW DAY SESSION BUTTON -->
+          <button
+            id="day-session-btn"
+            class="btn btn-primary"
+            onclick="startMyDay()">
+            ☀️ Start My Day
+          </button>
+
+          <button class="btn btn-ghost" onclick="loadAllData()">
+            ↻ Refresh
+          </button>
+
+          <button class="btn btn-primary" onclick="showPage('tasks')">
+            + Add Task
+          </button>
+
+        </div>
+      </div>
+
+      <div class="overdue-banner" id="overdue-banner" style="display:none">
+        ⚠ <span id="overdue-text"></span>
+      </div>
+
+      <!-- ================= METRICS ================= -->
+
+      <div class="metrics-grid">
+
+        <div class="metric-card blue">
+          <div class="metric-label">Total Tasks</div>
+          <div class="metric-value" id="m-total">—</div>
+          <div class="metric-sub">all time</div>
+        </div>
+
+        <div class="metric-card yellow">
+          <div class="metric-label">Pending</div>
+          <div class="metric-value" id="m-pending">—</div>
+          <div class="metric-sub">to complete</div>
+        </div>
+
+        <div class="metric-card green">
+          <div class="metric-label">Completed</div>
+          <div class="metric-value" id="m-done">—</div>
+          <div class="metric-sub">finished</div>
+        </div>
+
+        <div class="metric-card red">
+          <div class="metric-label">Overdue</div>
+          <div class="metric-value" id="m-overdue">—</div>
+          <div class="metric-sub">past deadline</div>
+        </div>
+
+      </div>
+
+      <!-- ================= CHART + PRIORITIES ================= -->
+
+      <div class="grid-3-1">
+
+        <div class="card">
+
+          <div class="card-title">
+            Task Status Overview
+            <span class="card-title-badge" id="chart-updated"></span>
+          </div>
+
+          <div class="chart-container">
+           <canvas id="statusChart" height="200"></canvas>
+          </div>
+
+        </div>
+
+        <div class="card">
+
+          <div class="card-title">Priority Split</div>
+
+          <div class="pri-row">
+            <div class="pri-dot" style="background:var(--high)"></div>
+            <span class="pri-label">High</span>
+            <div class="pri-track">
+              <div class="pri-fill" id="pri-high"></div>
+            </div>
+            <span class="pri-num" id="cnt-high">0</span>
+          </div>
+
+          <div class="pri-row">
+            <div class="pri-dot" style="background:var(--med)"></div>
+            <span class="pri-label">Medium</span>
+            <div class="pri-track">
+              <div class="pri-fill" id="pri-med"></div>
+            </div>
+            <span class="pri-num" id="cnt-med">0</span>
+          </div>
+
+          <div class="pri-row">
+            <div class="pri-dot" style="background:var(--low)"></div>
+            <span class="pri-label">Low</span>
+            <div class="pri-track">
+              <div class="pri-fill" id="pri-low"></div>
+            </div>
+            <span class="pri-num" id="cnt-low">0</span>
+          </div>
+
+          <div class="card-title" style="margin-top:20px">
+            Completion
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-header">
+              <span>Progress</span>
+              <span id="pct-text">0%</span>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill" id="main-progress"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      
+
+      <!-- ================= RECENT TASKS ================= -->
+
+      <div class="card">
+
+        <div class="card-title">
+          Recent Tasks
+          <span class="card-title-badge">last 6</span>
+        </div>
+
+        <div id="recent-tasks">
+          <div class="empty">Loading...</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <button class="btn btn-ghost" onclick="showPage('tasks')">
+            View all tasks
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- TASKS PAGE -->
+    <!-- ====================================================== -->
+
+    <div class="page" id="page-tasks">
+
+      <div class="topbar">
+        <div>
+          <div class="page-title">Tasks</div>
+          <div class="page-subtitle">Manage your tasks</div>
+        </div>
+      </div>
+
+      <div class="card">
+
+        <div class="card-title">Add New Task</div>
+
+        <div class="form-grid">
+
+          <div class="field">
+            <label>Title</label>
+            <input id="title" placeholder="Task title">
+            <span class="error-text" id="titleError"></span>
+          </div>
+
+          <div class="field">
+            <label>Deadline</label>
+            <input id="deadline" type="datetime-local">
+            <span class="error-text" id="deadlineError"></span>
+          </div>
+
+          <div class="field">
+            <label>Priority</label>
+            <select id="priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" id="addBtn" onclick="addTask()" disabled>
+              Add Task
+            </button>
+          </div>
+
+        </div>
+
+        <div class="status-msg" id="status"></div>
+
+      </div>
+      <!-- VOICE INPUT -->
+<div class="field" style="grid-column: span 2;">
+  <label>Voice Input</label>
+  <button
+    id="formMicBtn"
+    onclick="startFormVoice()"
+    data-idle-title="Speak your task"
+    title="Speak your task"
+    type="button">
+    🎙 Speak Task
+  </button>
+  <p id="formVoiceHint" class="voice-hint"></p>
+  <div class="status-msg" id="voice-status"></div>
+</div>
+
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-tab" onclick="setFilter('pending', this)">Pending</button>
+        <button class="filter-tab" onclick="setFilter('completed', this)">Completed</button>
+        <button class="filter-tab" onclick="setFilter('overdue', this)">Overdue</button>
+        
+      </div>
+     <div id="deleteModal" style="display:none">
+  <div class="delete-modal-box">
+    <div class="delete-modal-icon">🗑️</div>
+    <div class="delete-modal-title">Delete Task?</div>
+    <div class="delete-modal-sub">This action <strong>cannot</strong> be undone.</div>
+    <div class="delete-modal-actions">
+      <button class="delete-cancel-btn" onclick="closeDeleteModal()">Cancel</button>
+      <button class="delete-confirm-btn" onclick="confirmDeleteTask()">Delete</button>
+    </div>
+  </div>
+</div>
+
+      <div class="card">
+        <div id="task-list">
+          <div class="empty">Loading tasks...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- CHAT PAGE -->
+    <!-- ====================================================== -->
+
+    
+    <!-- ====================================================== -->
+    <!-- FOCUS PAGE -->
+    <!-- ====================================================== -->
+
+        <!-- ==================== FOCUS MODE PAGE ==================== -->
+    <div class="page" id="page-focus">
+
+      <div class="topbar">
+        <div>
+          <div class="page-title">Focus Mode</div>
+          <div class="page-subtitle">Deep work · Pomodoro timer</div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="focus-sessions-badge">
+            Sessions today:
+            <strong id="focusSessionsToday">0</strong>
+          </span>
+        </div>
+      </div>
+
+     
+
+      <!-- TASK PICKER -->
+      <div class="card">
+        <div class="card-title">What are you focusing on?</div>
+
+        <div class="focus-select-wrap">
+          <select id="focusTaskPicker" onchange="onFocusTaskPick()">
+            <option value="">— Select a task to focus on —</option>
+          </select>
+        </div>
+
+        <div class="focus-task-preview" id="focusTaskPreview"></div>
+      </div>
+
+      <!-- TIMER SETTINGS -->
+      <div class="card">
+        <div class="card-title">
+          Timer Settings
+          <span class="card-title-badge">minutes</span>
+        </div>
+
+        <div class="focus-settings-grid">
+
+          <div class="focus-setting-item">
+            <label>Focus</label>
+            <input
+              type="number"
+              id="focusMin"
+              value="25"
+              min="1"
+              max="120"
+              onchange="onFocusSettingChange()"
+            />
+          </div>
+
+          <div class="focus-setting-item">
+            <label>Short Break</label>
+            <input
+              type="number"
+              id="shortMin"
+              value="5"
+              min="1"
+              max="60"
+              onchange="onFocusSettingChange()"
+            />
+          </div>
+
+          <div class="focus-setting-item">
+            <label>Long Break</label>
+            <input
+              type="number"
+              id="longMin"
+              value="15"
+              min="1"
+              max="60"
+              onchange="onFocusSettingChange()"
+            />
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TIMER -->
+      <div class="card focus-timer-card">
+
+        <div class="focus-mode-tabs">
+          <button
+            class="focus-mode-tab active"
+            id="ftab-focus"
+            onclick="focusSwitchMode('focus')"
+          >
+            Focus
+          </button>
+
+          <button
+            class="focus-mode-tab"
+            id="ftab-short-break"
+            onclick="focusSwitchMode('short-break')"
+          >
+            Short Break
+          </button>
+
+          <button
+            class="focus-mode-tab"
+            id="ftab-long-break"
+            onclick="focusSwitchMode('long-break')"
+          >
+            Long Break
+          </button>
+        </div>
+
+        <div class="focus-ring-wrap">
+
+          <svg class="focus-ring-svg" viewBox="0 0 220 220">
+
+            <circle
+              class="focus-ring-bg"
+              cx="110"
+              cy="110"
+              r="100"
+            />
+
+            <circle
+              class="focus-ring-progress"
+              cx="110"
+              cy="110"
+              r="100"
+              id="focusRingProgress"
+            />
+
+          </svg>
+
+          <div class="focus-ring-center">
+
+            <div class="focus-timer-display" id="focusTimerDisplay">
+              25:00
+            </div>
+
+            <div class="focus-mode-label" id="focusModeLabel">
+              FOCUS
+            </div>
+
+            <div class="focus-task-label" id="focusTaskLabel">
+              No task selected
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SESSION DOTS -->
+        <div class="focus-session-dots" id="focusSessionDots">
+          <div class="focus-dot" id="fd0"></div>
+          <div class="focus-dot" id="fd1"></div>
+          <div class="focus-dot" id="fd2"></div>
+          <div class="focus-dot" id="fd3"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="focus-controls">
+
+          <button
+            class="btn btn-ghost focus-btn-icon"
+            onclick="focusReset()"
+            title="Reset"
+          >
+            ↺
+          </button>
+
+          <button
+            class="btn btn-primary"
+            id="focusStartBtn"
+            onclick="focusToggle()"
+          >
+            Start
+          </button>
+
+          <button
+            class="btn btn-ghost"
+            onclick="focusSkip()"
+          >
+            Skip
+          </button>
+
+        </div>
+      </div>
+
+      <!-- SESSION SUMMARY -->
+      <div
+        class="card focus-summary-card"
+        id="focusSummaryCard"
+        style="display:none"
+      >
+
+        <div class="focus-summary-header">
+
+          <div class="focus-summary-icon">
+            ✅
+          </div>
+
+          <div>
+            <div class="focus-summary-title">
+              Session Complete!
+            </div>
+
+            <div class="focus-summary-sub" id="focusSummarySub">
+              Great focus work
+            </div>
+          </div>
+
+        </div>
+
+        <div class="focus-summary-stats">
+
+          <div class="focus-stat-box">
+            <div class="focus-stat-val" id="focusStatMins">25</div>
+            <div class="focus-stat-lbl">Minutes</div>
+          </div>
+
+          <div class="focus-stat-box">
+            <div class="focus-stat-val" id="focusStatSessions">1</div>
+            <div class="focus-stat-lbl">Sessions</div>
+          </div>
+
+          <div class="focus-stat-box">
+            <div class="focus-stat-val" id="focusStatStreak">1</div>
+            <div class="focus-stat-lbl">Streak</div>
+          </div>
+
+        </div>
+
+        <div class="focus-summary-actions">
+
+          <button
+            class="btn btn-primary"
+            onclick="focusStartBreak()"
+          >
+            Start Break
+          </button>
+
+          <button
+            class="btn btn-ghost"
+            onclick="focusDismissSummary()"
+          >
+            Keep Going
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- HISTORY -->
+      <div class="card">
+        <div class="card-title">Today's Sessions</div>
+
+        <div class="focus-history-list" id="focusHistoryList">
+          <div class="empty">
+            No sessions yet — start focusing! 🎯
+          </div>
+        </div>
+      </div>
+
+    </div>
+    
+   <div class="page" id="page-evening">
+ 
+      <div class="topbar">
+        <div>
+          <div class="page-title">Reflection</div>
+          <div class="page-subtitle" id="eve-datetime">Wind down · Review · Prepare</div>
+        </div>
+        <div class="topbar-right">
+          
+          <button class="btn btn-primary" onclick="saveReflection()">💾 Save &amp; Close Day</button>
+        </div>
+      </div>
+ 
+      <div class="eve-page-flow">
+ 
+        <!-- HERO -->
+        <div class="eve-hero">
+          <div>
+            <div class="eve-time-badge">
+              <span class="eve-time-dot"></span>
+              <span id="eve-greeting">Good Evening ✦</span>
+            </div>
+            <div class="eve-hero-title">How was your day?</div>
+            <div class="eve-hero-sub">Take a moment to close it with intention</div>
+          </div>
+          <div class="eve-weather-chip" style="min-width:160px; padding:18px 16px; display:flex; flex-direction:column; align-items:center; text-align:center;">
+            <div style="font-size:44px;line-height:1;margin-bottom:6px">🌡️</div>
+  <div class="eve-weather-temp">—°</div>
+  <div class="eve-weather-city" style="font-size:12px;margin-top:2px">Locating...</div>
+</div>
+        </div>
+ 
+        <!-- STEP 1 — MOOD -->
+        <div class="eve-reflection-step">
+          <div class="eve-step-number">1</div>
+          <div class="eve-card-header">
+            <span class="eve-card-icon">🌡️</span>
+            <span class="eve-card-title">How are you feeling ?</span>
+          </div>
+          <div class="eve-mood-row">
+            <button class="eve-mood-btn" data-mood="exhausted" onclick="eveSelectMood(this)">
+              😮‍💨<span class="eve-mood-label">Exhausted</span>
+            </button>
+            <button class="eve-mood-btn" data-mood="drained" onclick="eveSelectMood(this)">
+              😔<span class="eve-mood-label">Drained</span>
+            </button>
+            <button class="eve-mood-btn" data-mood="neutral" onclick="eveSelectMood(this)">
+              😐<span class="eve-mood-label">Neutral</span>
+            </button>
+            <button class="eve-mood-btn" data-mood="content" onclick="eveSelectMood(this)">
+              😌<span class="eve-mood-label">Content</span>
+            </button>
+            <button class="eve-mood-btn" data-mood="great" onclick="eveSelectMood(this)">
+              🌟<span class="eve-mood-label">Great</span>
+            </button>
+          </div>
+          <div class="eve-mood-quote" id="eve-mood-quote">
+            Select a mood to see a reflection prompt...
+          </div>
+        </div>
+ 
+        <!-- STEP 2 — TODAY'S PERFORMANCE -->
+        <div class="eve-reflection-step">
+          <div class="eve-step-number">2</div>
+          <div class="eve-card-header">
+            <span class="eve-card-icon">📊</span>
+            <span class="eve-card-title">Today's Performance</span>
+          </div>
+          <!-- Stats chips -->
+          <div class="eve-stats-row">
+            <div class="eve-stat-chip eve-chip-green">
+              <div class="eve-stat-val" id="eve-completed">—</div>
+              <div class="eve-stat-lbl">Completed today</div>
+            </div>
+            <div class="eve-stat-chip eve-chip-yellow">
+              <div class="eve-stat-val" id="eve-pending">—</div>
+              <div class="eve-stat-lbl">Still pending</div>
+            </div>
+            <div class="eve-stat-chip eve-chip-red">
+              <div class="eve-stat-val" id="eve-overdue">—</div>
+              <div class="eve-stat-lbl">Overdue</div>
+            </div>
+            <div class="eve-stat-chip eve-chip-blue">
+              <div class="eve-stat-val" id="eve-pct">—</div>
+              <div class="eve-stat-lbl">Completion</div>
+            </div>
+          </div>
+          <!-- Progress bar -->
+          <div class="eve-progress-wrap" style="margin-top:14px">
+            <div class="eve-progress-header">
+              <span>Day completion</span>
+              <span id="eve-pct-bar">0%</span>
+            </div>
+            <div class="eve-progress-track">
+              <div class="eve-progress-fill" id="eve-progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <!-- Completed tasks list (today only) -->
+          <div style="margin-top:16px">
+            <div class="eve-section-label">✓ Completed today</div>
+            <div id="eve-done-tasks"><div class="empty">Loading...</div></div>
+          </div>
+        </div>
+ 
+        <!-- STEP 3 — REFLECTION PROMPTS -->
+        <div class="eve-reflection-step">
+          <div class="eve-step-number">3</div>
+          <div class="eve-card-header">
+            <span class="eve-card-icon">✍️</span>
+            <span class="eve-card-title">Daily Reflection</span>
+          </div>
+          <div class="eve-reflection-prompts">
+            <div class="eve-prompt-block">
+              <label class="eve-prompt-label">🏆 What went well today?</label>
+              <textarea class="eve-textarea" id="eve-went-well" rows="3" placeholder="Moments you're proud of, big or small..."></textarea>
+            </div>
+            <div class="eve-prompt-block">
+              <label class="eve-prompt-label">🔧 What could be improved?</label>
+              <textarea class="eve-textarea" id="eve-improve" rows="3" placeholder="Challenges or things to adjust..."></textarea>
+            </div>
+            <div class="eve-prompt-block">
+              <label class="eve-prompt-label">💡 What did you learn today?</label>
+              <textarea class="eve-textarea" id="eve-learned" rows="3" placeholder="Key lessons or insights..."></textarea>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- STEP 4 + 5 — GRATITUDE + TOMORROW -->
+        <div class="eve-two-col">
+ 
+          <!-- GRATITUDE -->
+          <div class="eve-reflection-step">
+            <div class="eve-step-number">4</div>
+            <div class="eve-card-header">
+              <span class="eve-card-icon">🙏</span>
+              <span class="eve-card-title">Gratitude</span>
+            </div>
+            <div class="eve-gratitude-inputs">
+              <div class="eve-gratitude-item">
+                <div class="eve-gratitude-num">1</div>
+                <input class="eve-gratitude-input" id="eve-grat-1" placeholder="Something you're thankful for...">
+              </div>
+              <div class="eve-gratitude-item">
+                <div class="eve-gratitude-num">2</div>
+                <input class="eve-gratitude-input" id="eve-grat-2" placeholder="Another thing...">
+              </div>
+              <div class="eve-gratitude-item">
+                <div class="eve-gratitude-num">3</div>
+                <input class="eve-gratitude-input" id="eve-grat-3" placeholder="One more...">
+              </div>
+            </div>
+            <div class="eve-gratitude-streak" style="margin-top:14px">
+              <span class="eve-streak-icon">🔥</span>
+              <span>Gratitude streak: <strong id="eve-grat-streak">0</strong> days</span>
+            </div>
+          </div>
+ 
+          <!-- TOMORROW -->
+          <div class="eve-reflection-step">
+            <div class="eve-step-number">5</div>
+            <div class="eve-card-header">
+              <span class="eve-card-icon">🌅</span>
+              <span class="eve-card-title">Tomorrow's Focus</span>
+            </div>
+            <div class="eve-section-label" style="margin-bottom:8px">Pick your top task</div>
+            <!-- Dropdown of pending tasks -->
+            <select id="eve-tomorrow-select" class="eve-textarea" style="width:100%;height:auto;padding:10px 14px;margin-bottom:12px;appearance:none;cursor:pointer">
+              <option value="">— Loading pending tasks... —</option>
+            </select>
+            <!-- Manual override input -->
+            <input class="eve-word-input" id="eve-tomorrow-manual" placeholder="Or type your own focus...">
+            <!-- AI suggestion box -->
+            <div class="eve-ai-priority" id="eve-ai-priority" style="display:none;margin-top:12px">
+              <span class="eve-ai-priority-label">💡 Nova suggests starting with:</span>
+              <span class="eve-ai-priority-task" id="eve-ai-priority-task"></span>
+            </div>
+            <div style="margin-top:16px">
+              <label class="eve-prompt-label">⏰ What time will you start tomorrow?</label>
+              <input class="eve-time-input" id="eve-start-time" type="time" value="09:00" style="margin-top:6px">
+            </div>
+            <!-- One word intention -->
+            <div style="margin-top:14px">
+              <label class="eve-prompt-label">✦ One word for tomorrow</label>
+              <input class="eve-word-input" id="eve-intention-word" placeholder="Focus, Courage, Patience..." style="margin-top:6px">
+            </div>
+          </div>
+ 
+        </div>
+ 
+        <!-- STEP 6 — NOVA AI INSIGHT -->
+        <div class="eve-reflection-step">
+          <div class="eve-card-header">
+            <span class="eve-card-icon">🧠</span>
+            <span class="eve-card-title">Nova's Evening Insight</span>
+          </div>
+          <div id="eve-insight" class="eve-insight-text" style="min-height:90px;font-size:14px;line-height:1.8;color:#b8c8e0">
+            Click below to generate your personalised AI insight
+          </div>
+          <button class="btn btn-ghost" onclick="generateEveningInsight()" style="margin-top:12px">
+            ✨ Generate AI Insight
+          </button>
+        </div>
+ 
+      </div>
+      <!-- end eve-page-flow -->
+ 
+      <!-- SAVE TOAST -->
+      <div class="eve-save-toast" id="eve-save-toast" style="display:none">
+        <span>✓ Reflection saved for today</span>
+      </div>
+ 
+    </div>
+    <div class="page" id="page-account">
+ 
+  <div class="topbar">
+    <div>
+      <div class="page-title">My Account</div>
+      <div class="page-subtitle" id="account-subtitle">Your personal workspace</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost" onclick="confirmLogout()">🚪 Sign Out</button>
+    </div>
+  </div>
+ 
+  <!-- PROFILE HERO -->
+  <div class="account-hero">
+    <div class="account-avatar" id="account-avatar">?</div>
+    <div class="account-hero-info">
+      <div class="account-name" id="account-name">Loading...</div>
+      <div class="account-email" id="account-email">Loading...</div>
+      <div class="account-joined" id="account-joined">Member since —</div>
+    </div>
+  </div>
+ 
+  <!-- STATS ROW -->
+  <div class="account-stats-row">
+    <div class="account-stat-card">
+      <div class="account-stat-val" id="acct-total">—</div>
+      <div class="account-stat-lbl">Total Tasks</div>
+    </div>
+    <div class="account-stat-card">
+      <div class="account-stat-val" id="acct-completed">—</div>
+      <div class="account-stat-lbl">Completed</div>
+    </div>
+    <div class="account-stat-card">
+      <div class="account-stat-val" id="acct-streak">—</div>
+      <div class="account-stat-lbl">Day Streak</div>
+    </div>
+    <div class="account-stat-card">
+      <div class="account-stat-val" id="acct-reflections">—</div>
+      <div class="account-stat-lbl">Reflections</div>
+    </div>
+  </div>
+ 
+  <!-- TWO COLUMN -->
+  <div class="account-two-col">
+ 
+    <!-- LEFT — EDIT PROFILE -->
+    <div class="card">
+      <div class="card-title">Edit Profile</div>
+ 
+      <div class="field" style="margin-bottom:14px">
+        <label>Full Name</label>
+        <input id="acct-edit-name" class="acct-input" placeholder="Your name">
+      </div>
+ 
+      <div class="field" style="margin-bottom:14px">
+        <label>Email</label>
+        <input id="acct-edit-email" class="acct-input" placeholder="your@email.com" type="email" autocomplete="email">
+      </div>
+ 
+      <div class="status-msg" id="acct-profile-status"></div>
+ 
+      <button class="btn btn-primary" onclick="saveProfile()" style="width:100%;margin-top:4px">
+        Save Changes
+      </button>
+    </div>
+ 
+    <!-- RIGHT — CHANGE PASSWORD -->
+    <div class="card">
+      <div class="card-title">Change Password</div>
+ 
+      <div class="field" style="margin-bottom:14px">
+        <div class="account-section">
+  <h3 class="section-title">Change Password</h3>
+
+  <div class="form-group">
+    <label class="form-label">CURRENT PASSWORD</label>
+    <input id="acct-pw-current" type="password" placeholder="Current password" class="form-input"/>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">NEW PASSWORD</label>
+    <input id="acct-pw-new" type="password" placeholder="At least 6 characters" class="form-input"/>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">CONFIRM NEW PASSWORD</label>
+    <input id="acct-pw-confirm" type="password" placeholder="Repeat new password" class="form-input"/>
+  </div>
+
+  <div id="acct-pw-status" class="status-msg"></div>
+
+  <button onclick="changePassword()" class="btn btn-primary" style="width:100%;margin-top:8px">
+    Update Password
+  </button>
+</div>
+      </div>
+ 
+      
+ 
+  </div>
+ 
+ <!-- PREFERENCES -->
+  <div class="card">
+    <div class="card-title">Preferences</div>
+    <div class="account-prefs-grid">
+
+      <div class="account-pref-row">
+        <div>
+          <div class="account-pref-label">Daily Brief Reminder</div>
+          <div class="account-pref-sub">Get notified at 10:00 AM every day</div>
+        </div>
+        <label class="account-toggle">
+          <input type="checkbox" id="pref-brief-reminder" onchange="savePref('briefReminder', this.checked)" checked>
+          <span class="account-toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="account-pref-row">
+        <div>
+          <div class="account-pref-label">Evening Reflection Prompt</div>
+          <div class="account-pref-sub">Reminder to reflect at end of day</div>
+        </div>
+        <label class="account-toggle">
+          <input type="checkbox" id="pref-evening-reminder" onchange="savePref('eveningReminder', this.checked)" checked>
+          <span class="account-toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="account-pref-row">
+        <div>
+          <div class="account-pref-label">Focus Sound</div>
+          <div class="account-pref-sub">Play ding when Pomodoro session ends</div>
+        </div>
+        <label class="account-toggle">
+          <input type="checkbox" id="pref-focus-sound" onchange="savePref('focusSound', this.checked)" checked>
+          <span class="account-toggle-slider"></span>
+        </label>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DANGER ZONE -->
+  <div class="card account-danger-card">
+    <div class="card-title" style="color:#ff6b6b">Danger Zone</div>
+    <div class="account-danger-row">
+      <div>
+        <div class="account-pref-label">Clear All Local Data</div>
+        <div class="account-pref-sub">Removes reflections, trends and preferences stored in this browser</div>
+      </div>
+      <button class="btn account-danger-btn" onclick="clearLocalData()">Clear Data</button>
+    </div>
+    <div class="account-danger-row">
+      <div>
+        <div class="account-pref-label">Sign Out of Nova</div>
+        <div class="account-pref-sub">You will be redirected to the login page</div>
+      </div>
+      <button class="btn account-danger-btn" onclick="confirmLogout()">Sign Out</button>
+    </div>
+  </div>
+
+</div>
+<!-- end page-account -->
+
+</main>
+</div>
+<!-- end .app -->
+
+<!-- ================================================ -->
+<!-- GLOBAL MODALS — direct children of body          -->
+<!-- ================================================ -->
+
+<!-- LOGOUT MODAL -->
+<div id="logout-modal" style="display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center">
+  <div id="logout-overlay" onclick="closeLogoutModal()" style="position:absolute;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px)"></div>
+  <div style="position:relative;z-index:1;background:#0e1420;border:1px solid rgba(99,132,199,0.2);border-radius:16px;padding:28px;max-width:360px;width:90%;text-align:center">
+    <div style="font-size:36px;margin-bottom:12px">🚪</div>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#e8edf5;margin-bottom:8px">Sign out?</div>
+    <div style="font-size:13px;color:#5a7399;margin-bottom:24px">You'll need to log in again to access Nova.</div>
+    <div style="display:flex;gap:10px">
+      <button onclick="closeLogoutModal()" style="flex:1;padding:11px;background:transparent;border:1px solid rgba(99,132,199,0.2);border-radius:10px;color:#8a9bbf;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">Cancel</button>
+      <button onclick="doLogout()" style="flex:1;padding:11px;background:#ff6b6b;border:none;border-radius:10px;color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT TASK MODAL -->
+<!-- EDIT TASK MODAL -->
+<div id="edit-modal" class="edit-modal-overlay" style="display:none" onclick="closeEditModal()">
+  <div class="edit-modal-box" onclick="event.stopPropagation()">
+    <div class="edit-modal-header">
+      <h3>Edit Task</h3>
+      <button type="button" onclick="closeEditModal()" class="edit-modal-close">✕</button>
+    </div>
+    <div class="field">
+      <label for="edit-title">Title</label>
+      <input id="edit-title" class="acct-input" type="text" placeholder="Task title" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="edit-deadline">Deadline</label>
+      <input id="edit-deadline" class="acct-input" type="datetime-local" />
+    </div>
+    <div class="field">
+      <label for="edit-priority">Priority</label>
+      <select id="edit-priority" class="acct-input">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="status-msg" id="edit-status"></div>
+    <div class="edit-modal-actions">
+      <button type="button" onclick="closeEditModal()" class="btn btn-ghost">Cancel</button>
+      <button type="button" onclick="saveEdit()" class="btn btn-primary" id="edit-save-btn">Save Changes</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+ 
+
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
+<script>
+  VanillaTilt.init(document.querySelectorAll(".metric-card"), {
+    max: 8, speed: 400, glare: true, "max-glare": 0.15
+  });
+</script>
+</body>
+<script>
+tsParticles.load("tsparticles", {
+  background: { color: { value: "transparent" } },
+  fpsLimit: 60,
+  particles: {
+    number: {
+      value: 80,           // number of particles
+      density: { enable: true, area: 800 }
+    },
+    color: {
+      value: ["#4f8ef7", "#38d9a9", "#ffffff"]  // blue, teal, white — matches Nova
+    },
+    shape: { type: "circle" },
+    opacity: {
+      value: 0.35,
+      random: true,
+      animation: {
+        enable: true,
+        speed: 0.8,
+        minimumValue: 0.05,
+        sync: false
+      }
+    },
+    size: {
+      value: { min: 1, max: 2.5 },  // tiny stars
+      random: true
+    },
+    links: {
+      enable: true,           // lines between nearby particles
+      distance: 130,
+      color: "#4f8ef7",
+      opacity: 0.08,          // very subtle lines
+      width: 1
+    },
+    move: {
+      enable: true,
+      speed: 0.4,             // very slow drift
+      direction: "none",
+      random: true,
+      straight: false,
+      outModes: { default: "out" }
+    }
+  },
+  interactivity: {
+    events: {
+      onHover: {
+        enable: true,
+        mode: "grab"          // particles connect to cursor on hover
+      },
+      onClick: {
+        enable: true,
+        mode: "push"          // click adds more particles
+      }
+    },
+    modes: {
+      grab: { distance: 140, links: { opacity: 0.25 } },
+      push: { quantity: 3 }
+    }
+  },
+  detectRetina: true
+});
+</script>
+</html>

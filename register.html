@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova — Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #070d16;
+      --card:      #0d1623;
+      --border:    rgba(255,255,255,0.07);
+      --accent:    #4f8ef7;
+      --accent2:   #38d9a9;
+      --purple:    #a78bfa;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --error:     #ff6b6b;
+      --success:   #38d9a9;
+      --input-bg:  rgba(255,255,255,0.04);
+      --input-border: rgba(255,255,255,0.1);
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+    }
+
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.12;
+      animation: orb-float 8s ease-in-out infinite;
+    }
+
+    .bg-orb-1 {
+      width: 500px; height: 500px;
+      background: #a78bfa;
+      top: -150px; right: -100px;
+      animation-delay: 0s;
+    }
+
+    .bg-orb-2 {
+      width: 400px; height: 400px;
+      background: #4f8ef7;
+      bottom: -100px; left: -80px;
+      animation-delay: 3s;
+    }
+
+    .bg-orb-3 {
+      width: 250px; height: 250px;
+      background: #38d9a9;
+      top: 40%; left: 60%;
+      animation-delay: 5s;
+    }
+
+    @keyframes orb-float {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50%       { transform: translate(-15px, 15px) scale(1.05); }
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(167,139,250,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167,139,250,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .auth-layout {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.03),
+        0 32px 64px rgba(0,0,0,0.5),
+        0 0 80px rgba(167,139,250,0.05);
+      animation: card-in 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .auth-logo-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a78bfa, #4f8ef7);
+      box-shadow: 0 0 12px rgba(167,139,250,0.6);
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(167,139,250,0.6); }
+      50%       { box-shadow: 0 0 20px rgba(167,139,250,0.9), 0 0 40px rgba(167,139,250,0.3); }
+    }
+
+    .auth-logo-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+
+    .auth-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .auth-alert {
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      margin-bottom: 16px;
+      display: none;
+      animation: fade-in 0.3s ease;
+    }
+
+    @keyframes fade-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+    .auth-alert.show    { display: block; }
+    .auth-alert.error   { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25); color: #ff6b6b; }
+    .auth-alert.success { background: rgba(56,217,169,0.1);  border: 1px solid rgba(56,217,169,0.25);  color: #38d9a9; }
+
+    .auth-field { margin-bottom: 16px; }
+
+    .auth-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+
+    .auth-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .auth-input:focus {
+      border-color: rgba(167,139,250,0.5);
+      background: rgba(167,139,250,0.04);
+      box-shadow: 0 0 0 3px rgba(167,139,250,0.1);
+    }
+
+    .auth-input::placeholder { color: #334155; }
+    .auth-input.error { border-color: rgba(255,107,107,0.5); background: rgba(255,107,107,0.04); }
+
+    .auth-error-msg {
+      font-size: 0.76rem;
+      color: var(--error);
+      margin-top: 5px;
+      display: none;
+    }
+    .auth-error-msg.show { display: block; }
+
+    .auth-pw-wrap { position: relative; }
+    .auth-pw-wrap .auth-input { padding-right: 44px; }
+
+    .auth-pw-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+    .auth-pw-toggle:hover { color: var(--text); }
+
+    /* Password strength bar */
+    .pw-strength-wrap {
+      margin-top: 8px;
+    }
+    .pw-strength-bar {
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .pw-strength-fill {
+      height: 100%;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.3s, background 0.3s;
+    }
+    .pw-strength-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Terms */
+    .auth-terms {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+    .auth-terms input[type="checkbox"] {
+      width: 16px; height: 16px;
+      margin-top: 2px;
+      accent-color: var(--purple);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .auth-terms label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .auth-terms a { color: var(--accent); text-decoration: none; }
+
+    .auth-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #a78bfa, #6366f1);
+      border: none;
+      border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(167,139,250,0.3);
+    }
+
+    .auth-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(167,139,250,0.4);
+    }
+
+    .auth-btn:active { transform: translateY(0); }
+
+    .auth-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .auth-btn-loading { display: none; align-items: center; justify-content: center; gap: 8px; }
+    .auth-btn.loading .auth-btn-text    { display: none; }
+    .auth-btn.loading .auth-btn-loading { display: flex; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .auth-switch {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .auth-switch a {
+      color: var(--purple);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .auth-switch a:hover { color: var(--accent); }
+
+    /* Benefits list */
+    .auth-benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 14px 16px;
+      background: rgba(167,139,250,0.05);
+      border: 1px solid rgba(167,139,250,0.12);
+      border-radius: 12px;
+    }
+    .auth-benefit-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    .auth-benefit-icon {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: rgba(167,139,250,0.15);
+      border: 1px solid rgba(167,139,250,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.6rem;
+      color: var(--purple);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-canvas">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <div class="auth-layout">
+    <div class="auth-card">
+
+      <div class="auth-logo">
+        <div class="auth-logo-dot"></div>
+        <div class="auth-logo-name">Nova</div>
+      </div>
+
+      <div class="auth-title">Create your account</div>
+      <div class="auth-subtitle">Your AI-powered productivity workspace</div>
+
+      <!-- Benefits -->
+      <div class="auth-benefits">
+        <div class="auth-benefit-item">
+          <div class="auth-benefit-icon">✦</div>
+          Daily Brief — personalized AI morning plan
+        </div>
+        <div class="auth-benefit-item">
+          <div class="auth-benefit-icon">✦</div>
+          Focus Mode — Pomodoro timer with task tracking
+        </div>
+        <div class="auth-benefit-item">
+          <div class="auth-benefit-icon">✦</div>
+          Evening Reflection — close your day with intention
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div class="auth-alert" id="auth-alert"></div>
+
+      <!-- Name -->
+      <div class="auth-field">
+        <label class="auth-label">Full Name</label>
+        <input
+          class="auth-input"
+          id="reg-name"
+          type="text"
+          placeholder="Your Name"
+          autocomplete="name"
+        />
+        <div class="auth-error-msg" id="err-name">Name is required</div>
+      </div>
+
+      <!-- Email -->
+      <div class="auth-field">
+        <label class="auth-label">Email</label>
+        <input
+          class="auth-input"
+          id="reg-email"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+        />
+        <div class="auth-error-msg" id="err-email">Please enter a valid email</div>
+      </div>
+
+      <!-- Password -->
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <div class="auth-pw-wrap">
+          <input
+            class="auth-input"
+            id="reg-password"
+            type="password"
+            placeholder="At least 6 characters"
+            autocomplete="new-password"
+            oninput="checkPasswordStrength(this.value)"
+            onkeydown="if(event.key==='Enter') submitRegister()"
+          />
+          <button class="auth-pw-toggle" onclick="togglePassword('reg-password', this)" type="button">👁</button>
+        </div>
+        <div class="pw-strength-wrap" id="pw-strength-wrap" style="display:none">
+          <div class="pw-strength-bar">
+            <div class="pw-strength-fill" id="pw-strength-fill"></div>
+          </div>
+          <div class="pw-strength-label" id="pw-strength-label"></div>
+        </div>
+        <div class="auth-error-msg" id="err-password">Password must be at least 6 characters</div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="auth-field">
+        <label class="auth-label">Confirm Password</label>
+        <div class="auth-pw-wrap">
+          <input
+            class="auth-input"
+            id="reg-confirm"
+            type="password"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            onkeydown="if(event.key==='Enter') submitRegister()"
+          />
+          <button class="auth-pw-toggle" onclick="togglePassword('reg-confirm', this)" type="button">👁</button>
+        </div>
+        <div class="auth-error-msg" id="err-confirm">Passwords do not match</div>
+      </div>
+
+      <!-- Terms -->
+      <div class="auth-terms">
+        <input type="checkbox" id="reg-terms" />
+        <label for="reg-terms">
+          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </label>
+      </div>
+      <div class="auth-error-msg" id="err-terms">Please accept the terms to continue</div>
+
+      <button class="auth-btn" id="register-btn" onclick="submitRegister()">
+        <span class="auth-btn-text">Create Account</span>
+        <span class="auth-btn-loading">
+          <div class="spinner"></div>
+          Creating account...
+        </span>
+      </button>
+
+      <div class="auth-divider">or</div>
+
+      <div class="auth-switch">
+        Already have an account? <a href="login.html">Sign in</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (localStorage.getItem("nova_token")) {
+      window.location.href = "index.html";
+    }
+    // Clear any stale sessionStorage tokens
+    sessionStorage.removeItem("nova_token");
+    sessionStorage.removeItem("nova_user");
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      input.type  = input.type === "password" ? "text" : "password";
+      btn.textContent = input.type === "password" ? "👁" : "🙈";
+    }
+
+    function checkPasswordStrength(value) {
+      const wrap  = document.getElementById("pw-strength-wrap");
+      const fill  = document.getElementById("pw-strength-fill");
+      const label = document.getElementById("pw-strength-label");
+
+      if (!value) { wrap.style.display = "none"; return; }
+      wrap.style.display = "block";
+
+      let score = 0;
+      if (value.length >= 6)  score++;
+      if (value.length >= 10) score++;
+      if (/[A-Z]/.test(value)) score++;
+      if (/[0-9]/.test(value)) score++;
+      if (/[^A-Za-z0-9]/.test(value)) score++;
+
+      const levels = [
+        { pct: "20%", color: "#ff6b6b", text: "Too weak" },
+        { pct: "40%", color: "#fbbf24", text: "Weak" },
+        { pct: "60%", color: "#fbbf24", text: "Fair" },
+        { pct: "80%", color: "#38d9a9", text: "Good" },
+        { pct: "100%", color: "#38d9a9", text: "Strong" },
+      ];
+
+      const lvl = levels[Math.min(score - 1, 4)] || levels[0];
+      fill.style.width      = lvl.pct;
+      fill.style.background = lvl.color;
+      label.textContent     = lvl.text;
+      label.style.color     = lvl.color;
+    }
+
+    function showAlert(msg, type) {
+      const el = document.getElementById("auth-alert");
+      el.textContent = msg;
+      el.className   = `auth-alert show ${type}`;
+    }
+
+    function clearAlert() {
+      document.getElementById("auth-alert").className = "auth-alert";
+    }
+
+    function setLoading(loading) {
+      const btn = document.getElementById("register-btn");
+      btn.disabled = loading;
+      if (loading) btn.classList.add("loading");
+      else         btn.classList.remove("loading");
+    }
+
+ async function submitRegister() {
+  clearAlert();
+
+  const name = document.getElementById("reg-name").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const password = document.getElementById("reg-password").value;
+  const confirm = document.getElementById("reg-confirm").value;
+  const terms = document.getElementById("reg-terms").checked;
+
+  let valid = true;
+
+  // Elements
+  const nameErr = document.getElementById("err-name");
+  const emailErr = document.getElementById("err-email");
+  const passwordErr = document.getElementById("err-password");
+  const confirmErr = document.getElementById("err-confirm");
+  const termsErr = document.getElementById("err-terms");
+
+  // Reset
+  nameErr.classList.remove("show");
+  emailErr.classList.remove("show");
+  passwordErr.classList.remove("show");
+  confirmErr.classList.remove("show");
+  termsErr.classList.remove("show");
+
+  // Validation
+  if (!name) {
+    nameErr.classList.add("show");
+    valid = false;
+  }
+
+  if (!email || !/\S+@\S+\.\S+/.test(email)) {
+    emailErr.classList.add("show");
+    valid = false;
+  }
+
+  if (password.length < 6) {
+    passwordErr.classList.add("show");
+    valid = false;
+  }
+
+  if (password !== confirm) {
+    confirmErr.classList.add("show");
+    valid = false;
+  }
+
+  if (!terms) {
+    termsErr.classList.add("show");
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  setLoading(true);
+
+  try {
+
+    const res = await fetch("http://127.0.0.1:8000/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        password
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showAlert(data.detail || "Registration failed", "error");
+      return;
+    }
+
+    // Save auth
+    localStorage.setItem("nova_token", data.access_token);
+    localStorage.setItem("nova_user", JSON.stringify(data.user));
+
+    showAlert(
+      `Welcome to Nova, ${data.user.name.split(' ')[0]}!`,
+      "success"
+    );
+
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 1000);
+
+  } catch (e) {
+
+    console.error(e);
+
+    showAlert(
+      "Cannot connect to server.",
+      "error"
+    );
+
+  } finally {
+
+    setLoading(false);
+
+  }
+}
+        // Save token + user
+localStorage.setItem("nova_token", data.access_token);
+window.location.href = "index.html";
+localStorage.setItem("nova_user", JSON.stringify(data.user));
+
+        showAlert(`Welcome to Nova, ${data.user.name.split(' ')[0]}! Setting up your workspace...`, "success");
+        setTimeout(() => { window.location.href = "index.html"; }, 1000);
+
+  </script>
+</body>
+</html>

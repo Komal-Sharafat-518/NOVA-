@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #070d16;
+      --card:      #0d1623;
+      --border:    rgba(255,255,255,0.07);
+      --accent:    #4f8ef7;
+      --accent2:   #38d9a9;
+      --purple:    #a78bfa;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --error:     #ff6b6b;
+      --success:   #38d9a9;
+      --input-bg:  rgba(255,255,255,0.04);
+      --input-border: rgba(255,255,255,0.1);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* Animated background */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.12;
+      animation: orb-float 8s ease-in-out infinite;
+    }
+
+    .bg-orb-1 {
+      width: 500px; height: 500px;
+      background: #4f8ef7;
+      top: -150px; left: -100px;
+      animation-delay: 0s;
+    }
+
+    .bg-orb-2 {
+      width: 400px; height: 400px;
+      background: #a78bfa;
+      bottom: -100px; right: -80px;
+      animation-delay: 3s;
+    }
+
+    .bg-orb-3 {
+      width: 300px; height: 300px;
+      background: #38d9a9;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: 6s;
+    }
+
+    @keyframes orb-float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%       { transform: translate(20px, -20px) scale(1.05); }
+    }
+
+    /* Grid overlay */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Layout */
+    .auth-layout {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Card */
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.03),
+        0 32px 64px rgba(0,0,0,0.5),
+        0 0 80px rgba(79,142,247,0.05);
+      animation: card-in 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)    scale(1); }
+    }
+
+    /* Logo */
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .auth-logo-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f8ef7, #a78bfa);
+      box-shadow: 0 0 12px rgba(79,142,247,0.6);
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(79,142,247,0.6); }
+      50%       { box-shadow: 0 0 20px rgba(79,142,247,0.9), 0 0 40px rgba(79,142,247,0.3); }
+    }
+
+    .auth-logo-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+
+    /* Header */
+    .auth-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .auth-subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    /* Form */
+    .auth-field {
+      margin-bottom: 16px;
+    }
+
+    .auth-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+
+    .auth-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .auth-input:focus {
+      border-color: rgba(79,142,247,0.5);
+      background: rgba(79,142,247,0.04);
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.1);
+    }
+
+    .auth-input::placeholder { color: #334155; }
+
+    .auth-input.error {
+      border-color: rgba(255,107,107,0.5);
+      background: rgba(255,107,107,0.04);
+    }
+
+    .auth-error-msg {
+      font-size: 0.76rem;
+      color: var(--error);
+      margin-top: 5px;
+      display: none;
+    }
+
+    .auth-error-msg.show { display: block; }
+
+    /* Password wrapper */
+    .auth-pw-wrap {
+      position: relative;
+    }
+
+    .auth-pw-wrap .auth-input {
+      padding-right: 44px;
+    }
+
+    .auth-pw-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+
+    .auth-pw-toggle:hover { color: var(--text); }
+
+    /* Submit button */
+    .auth-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #4f8ef7, #6366f1);
+      border: none;
+      border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(79,142,247,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(79,142,247,0.4);
+    }
+
+    .auth-btn:active { transform: translateY(0); }
+
+    .auth-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .auth-btn-loading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .auth-btn.loading .auth-btn-text    { display: none; }
+    .auth-btn.loading .auth-btn-loading { display: flex; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Divider */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Switch link */
+    .auth-switch {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .auth-switch a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .auth-switch a:hover { color: var(--purple); }
+
+    /* Global alert */
+    .auth-alert {
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      margin-bottom: 16px;
+      display: none;
+      animation: fade-in 0.3s ease;
+    }
+
+    @keyframes fade-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+    .auth-alert.show  { display: block; }
+    .auth-alert.error { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25); color: #ff6b6b; }
+    .auth-alert.success { background: rgba(56,217,169,0.1); border: 1px solid rgba(56,217,169,0.25); color: #38d9a9; }
+
+    /* Forgot password */
+    .auth-forgot {
+      text-align: right;
+      margin-top: -8px;
+      margin-bottom: 16px;
+    }
+
+    .auth-forgot a {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .auth-forgot a:hover { color: var(--accent); }
+  </style>
+</head>
+<!-- Forgot Password Modal -->
+<div id="forgot-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:#0e1420;border:1px solid rgba(79,142,247,0.2);border-radius:16px;padding:32px;width:100%;max-width:400px;margin:16px">
+    
+    <h3 style="margin:0 0 6px;color:#e8edf5;font-size:1.2rem">Reset Password</h3>
+    <p style="margin:0 0 20px;color:#8a9bbf;font-size:13px">Enter your email and we'll send a reset link.</p>
+
+    <label style="font-size:12px;color:#8a9bbf">Email</label>
+    <input id="forgot-email" type="email" placeholder="you@example.com"
+      style="width:100%;margin:6px 0 16px;padding:10px 14px;background:#141c2e;border:1px solid rgba(79,142,247,0.2);border-radius:8px;color:#e8edf5;font-size:14px;box-sizing:border-box"/>
+
+    <div id="forgot-status" class="status-msg"></div>
+
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button id="forgot-btn" onclick="requestPasswordReset()"
+        style="flex:1;padding:10px;background:linear-gradient(135deg,#4f8ef7,#7b6ff0);border:none;border-radius:8px;color:#fff;font-size:14px;cursor:pointer;font-weight:600">
+        Send Reset Link
+      </button>
+      <button onclick="closeForgotModal()"
+        style="padding:10px 16px;background:#1a2235;border:1px solid rgba(79,142,247,0.2);border-radius:8px;color:#8a9bbf;font-size:14px;cursor:pointer">
+        Cancel
+      </button>
+    </div>
+
+    <!-- Token + new password section (shown after email sent, or paste token from email) -->
+    <hr style="border:none;border-top:1px solid rgba(79,142,247,0.1);margin:24px 0"/>
+    <p style="font-size:12px;color:#8a9bbf;margin:0 0 12px">Have a reset token? Enter it below:</p>
+
+    <label style="font-size:12px;color:#8a9bbf">Reset Token</label>
+    <input id="reset-token" type="text" placeholder="Paste token from email"
+      style="width:100%;margin:6px 0 10px;padding:10px 14px;background:#141c2e;border:1px solid rgba(79,142,247,0.2);border-radius:8px;color:#e8edf5;font-size:13px;box-sizing:border-box"/>
+
+    <label style="font-size:12px;color:#8a9bbf">New Password</label>
+    <input id="reset-new-pw" type="password" placeholder="Min 6 characters"
+      style="width:100%;margin:6px 0 10px;padding:10px 14px;background:#141c2e;border:1px solid rgba(79,142,247,0.2);border-radius:8px;color:#e8edf5;font-size:14px;box-sizing:border-box"/>
+
+    <label style="font-size:12px;color:#8a9bbf">Confirm New Password</label>
+    <input id="reset-confirm-pw" type="password" placeholder="Repeat password"
+      style="width:100%;margin:6px 0 16px;padding:10px 14px;background:#141c2e;border:1px solid rgba(79,142,247,0.2);border-radius:8px;color:#e8edf5;font-size:14px;box-sizing:border-box"/>
+
+    <div id="reset-status" class="status-msg"></div>
+
+    <button id="reset-btn" onclick="submitPasswordReset()"
+      style="width:100%;padding:10px;background:linear-gradient(135deg,#38d9a9,#4f8ef7);border:none;border-radius:8px;color:#fff;font-size:14px;cursor:pointer;font-weight:600;margin-top:8px">
+      Reset Password
+    </button>
+  </div>
+</div>
+<body>
+
+  <!-- Background -->
+  <div class="bg-canvas">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <!-- Login card -->
+  <div class="auth-layout">
+    <div class="auth-card">
+
+      <!-- Logo -->
+      <div class="auth-logo">
+        <div class="auth-logo-dot"></div>
+        <div class="auth-logo-name">Nova</div>
+      </div>
+
+      <!-- Title -->
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-subtitle">Sign in to your Nova workspace</div>
+
+      <!-- Alert -->
+      
+<div class="auth-alert" id="auth-alert"></div>
+
+<form autocomplete="off" onsubmit="return false;">
+<!-- Form -->
+<div class="auth-field">
+        <label class="auth-label">Email</label>
+        <input
+          class="auth-input"
+          id="login-email"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+        />
+        <div class="auth-error-msg" id="err-email">Please enter a valid email</div>
+      </div>
+
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <div class="auth-pw-wrap">
+          <input
+            class="auth-input"
+            id="login-password"
+            type="password"
+            placeholder="Your password"
+            autocomplete="new-password"
+            onkeydown="if(event.key==='Enter') submitLogin()"
+          />
+          <button class="auth-pw-toggle" onclick="togglePassword('login-password', this)" type="button">👁</button>
+        </div>
+        <div class="auth-error-msg" id="err-password">Password is required</div>
+      </div>
+
+      <div style="text-align:right;margin-top:8px">
+  <a onclick="openForgotModal()" style="font-size:12px;color:#4f8ef7;cursor:pointer;text-decoration:none">
+    Forgot password
+  </a>
+</div>
+
+      <button class="auth-btn" id="login-btn" onclick="submitLogin()">
+        <span class="auth-btn-text">Sign In</span>
+        <span class="auth-btn-loading">
+          <div class="spinner"></div>
+          Signing in...
+        </span>
+      </button>
+
+      <div class="auth-divider">or</div>
+
+      <div class="auth-switch">
+        Don't have an account? <a href="register.html">Create one</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="auth.js?v=2" defer></script>
+  <script>
+    // Redirect if already logged in
+    if (localStorage.getItem("nova_token")) {
+      window.location.href = "index.html";
+    }
+    // Clear any stale sessionStorage tokens that would cause conflicts
+    sessionStorage.removeItem("nova_token");
+    sessionStorage.removeItem("nova_user");
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "🙈";
+      } else {
+        input.type = "password";
+        btn.textContent = "👁";
+      }
+    }
+
+    function showAlert(msg, type) {
+      const el = document.getElementById("auth-alert");
+      el.textContent = msg;
+      el.className   = `auth-alert show ${type}`;
+    }
+
+    function clearAlert() {
+      const el = document.getElementById("auth-alert");
+      el.className = "auth-alert";
+    }
+
+    function setLoading(loading) {
+      const btn = document.getElementById("login-btn");
+      btn.disabled = loading;
+      if (loading) btn.classList.add("loading");
+      else         btn.classList.remove("loading");
+    }
+
+    async function submitLogin() {
+      clearAlert();
+      const email    = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      // Basic validation
+      let valid = true;
+      const emailErr = document.getElementById("err-email");
+      const pwErr    = document.getElementById("err-password");
+      const emailInput = document.getElementById("login-email");
+      const pwInput    = document.getElementById("login-password");
+
+      emailErr.classList.remove("show"); emailInput.classList.remove("error");
+      pwErr.classList.remove("show");    pwInput.classList.remove("error");
+
+      if (!email || !/\S+@\S+\.\S+/.test(email)) {
+        emailErr.classList.add("show"); emailInput.classList.add("error"); valid = false;
+      }
+      if (!password) {
+        pwErr.classList.add("show"); pwInput.classList.add("error"); valid = false;
+      }
+      if (!valid) return;
+
+      setLoading(true);
+
+      try {
+        const res  = await fetch("http://127.0.0.1:8000/login", {
+          method:  "POST",
+          headers: { "Content-Type": "application/json" },
+          body:    JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showAlert(data.detail || "Invalid email or password", "error");
+          return;
+        }
+
+        // Save token + user info
+       // In login.html and register.html success part:
+localStorage.setItem("nova_token", data.access_token);
+localStorage.setItem("nova_user", JSON.stringify(data.user));
+
+        showAlert("Welcome back! Redirecting...", "success");
+        setTimeout(() => { window.location.href = "index.html"; }, 800);
+
+      } catch (e) {
+        showAlert("Cannot connect to server. Make sure backend is running.", "error");
+      } finally {
+        setLoading(false);
+      }
+    }
+  </script>
+</body>
+</html>

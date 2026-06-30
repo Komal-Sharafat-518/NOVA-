@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova AI</title>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:      #081120;
+  --bg2:     #0e1929;
+  --bg3:     #111827;
+  --surface: #141d31;
+  --line:    rgba(255,255,255,0.07);
+  --txt:     #e8edf5;
+  --txt2:    #8ea2c9;
+  --txt3:    #4f637e;
+  --blue:    #5ea2ff;
+  --purple:  #7b61ff;
+  --green:   #2dd4bf;
+  --amber:   #fbbf24;
+  --red:     #ff6b6b;
+  --radius-xl: 26px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+}
+
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background: radial-gradient(circle at top left, #13203a 0%, #081120 45%), #081120;
+  color: var(--txt);
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app { display: flex; height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 280px;
+  background: rgba(10,18,35,0.95);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sidebar-top { padding: 20px 16px 14px; border-bottom: 1px solid var(--line); }
+
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.brand-icon { font-size: 22px; }
+.brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+.brand-sub  { font-size: 11px; color: var(--txt2); }
+
+.new-chat-btn {
+  width: 100%; height: 42px;
+  border: 1px solid rgba(94,162,255,0.25);
+  border-radius: var(--radius-md);
+  background: rgba(94,162,255,0.08);
+  color: var(--blue);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.new-chat-btn:hover { background: rgba(94,162,255,0.15); }
+
+.sidebar-section-label {
+  padding: 14px 16px 6px;
+  font-size: 10px; font-weight: 700; color: var(--txt3);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+
+.chat-list {
+  flex: 1; overflow-y: auto; padding: 0 8px 8px;
+}
+.chat-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 10px; border-radius: var(--radius-sm);
+  cursor: pointer; margin-bottom: 2px;
+}
+.chat-item:hover { background: rgba(255,255,255,0.05); }
+.chat-item.active { background: rgba(94,162,255,0.12); border: 1px solid rgba(94,162,255,0.18); }
+
+/* MAIN CHAT */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(8,17,32,0.6);
+  backdrop-filter: blur(12px);
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bubble-row { display: flex; gap: 10px; align-items: flex-start; animation: fadeUp .2s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.bubble-row.user { flex-direction: row-reverse; }
+
+.bubble {
+  max-width: 72%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 14px; line-height: 1.6;
+}
+.bubble.ai {
+  background: rgba(17,24,39,0.9);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-top-left-radius: 4px;
+}
+.bubble.user {
+  background: linear-gradient(135deg, #1e3a6e, #162d57);
+  border: 1px solid rgba(94,162,255,0.2);
+  border-top-right-radius: 4px;
+}
+
+.input-area {
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--line);
+  background: rgba(8,17,32,0.6);
+  backdrop-filter: blur(12px);
+}
+
+.input-row {
+  display: flex; gap: 10px; align-items: flex-end;
+  background: rgba(17,24,39,0.9);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: var(--radius-xl);
+  padding: 10px 12px;
+}
+
+.chat-input {
+  flex: 1; border: none; background: transparent;
+  color: var(--txt); font-size: 14px; outline: none; resize: none;
+  max-height: 120px; min-height: 24px;
+}
+
+.send-btn {
+  width: 36px; height: 36px;
+  border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  color: white; cursor: pointer;
+}
+
+.input-hint { font-size: 11px; color: var(--txt3); margin-top: 8px; text-align: center; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-btn, .clear-btn {
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.back-btn {
+  background: rgba(255,255,255,0.06);
+  color: #a3b8d9;
+}
+
+.back-btn:hover {
+  background: rgba(94,162,255,0.15);
+  color: white;
+  border-color: rgba(94,162,255,0.3);
+  transform: translateX(-3px);
+}
+
+.clear-btn {
+  background: transparent;
+  color: #94a3b8;
+}
+
+.clear-btn:hover {
+  background: rgba(255,107,107,0.15);
+  color: #ff6b6b;
+}
+
+/* User badge in sidebar */
+.user-badge {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--txt2);
+}
+.user-badge-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-icon">🤖</div>
+        <div>
+          <div class="brand-name">Nova AI</div>
+          <div class="brand-sub">Intelligent assistant</div>
+        </div>
+      </div>
+      <button class="new-chat-btn" onclick="newChat()">
+        ✦ New Conversation
+      </button>
+    </div>
+
+    <div class="sidebar-section-label">Recent Chats</div>
+    <div class="chat-list" id="chat-list"></div>
+
+    <!-- Shows which user is logged in -->
+    <div class="user-badge" id="user-badge">
+      <div class="user-badge-dot"></div>
+      <span id="user-badge-label">Loading...</span>
+    </div>
+
+    <div style="padding:8px 16px 12px;">
+      <button class="back-btn" onclick="window.location.href='index.html'"
+              style="width:100%;height:40px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--txt2);border-radius:12px;cursor:pointer;">
+        ← Back to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CHAT -->
+  <div class="main">
+    <div class="chat-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#5ea2ff,#7b61ff);display:flex;align-items:center;justify-content:center;font-size:18px;">🤖</div>
+        <div>
+          <div style="font-weight:600;">Nova</div>
+          <div id="nova-status" style="font-size:12px;color:#2dd4bf;">● Online</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button onclick="window.location.href='index.html'" class="back-btn">
+          ← Back to Dashboard
+        </button>
+        <button onclick="clearCurrentChat()" class="clear-btn">
+          Clear Chat
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="messages" id="messages"></div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-row">
+        <textarea id="chat-input" class="chat-input" placeholder="Message Nova..." rows="1"
+                  onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendMessage();}"
+                  oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+      <div class="input-hint">Nova can see your tasks and habits</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================== CONFIG ==================
+const API_BASE = 'http://127.0.0.1:8000';
+
+// ================== USER-SPECIFIC STORAGE KEYS ==================
+// ✅ FIX: All localStorage keys are namespaced by user ID so different
+//         users on the same browser never see each other's conversations.
+
+function getUserId() {
+  // Prefer a stable user identifier stored at login time.
+  // Falls back to the JWT token itself (or a hash-like prefix) if no
+  // dedicated user-id key exists.
+  return (
+    localStorage.getItem('nova_user_id') ||   // set this at login
+    localStorage.getItem('nova_username') ||   // alternative login key
+    _tokenUserId()                             // derive from token as last resort
+  );
+}
+
+function _tokenUserId() {
+  // If your backend issues a JWT, decode the 'sub' claim to get the user id
+  // without any extra network call.
+  const token = localStorage.getItem('nova_token');
+  if (!token) return 'anonymous';
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    // common JWT claim names for user identity:
+    return String(payload.sub || payload.user_id || payload.id || payload.email || 'anonymous');
+  } catch {
+    return 'anonymous';
+  }
+}
+
+// Namespaced keys — one set of conversations per user
+function sessionsKey()     { return `nova_sessions_v1__${getUserId()}`; }
+function activeSessionKey(){ return `nova_active_session__${getUserId()}`; }
+
+// ================== STATE ==================
+let sessions = [];
+let activeId = null;
+let isStreaming = false;
+
+// ================== HELPERS ==================
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+
+function loadSessions() {
+  sessions = JSON.parse(localStorage.getItem(sessionsKey()) || '[]');
+  activeId = localStorage.getItem(activeSessionKey()) || null;
+}
+
+function saveSessions() {
+  localStorage.setItem(sessionsKey(), JSON.stringify(sessions));
+  localStorage.setItem(activeSessionKey(), activeId || '');
+}
+
+function newChat() {
+  const session = {
+    id: uid(),
+    title: "New conversation",
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    messages: []
+  };
+  sessions.unshift(session);
+  activeId = session.id;
+  saveSessions();
+  renderSidebar();
+  renderMessages();
+}
+
+function renderSidebar() {
+  const container = document.getElementById('chat-list');
+  if (!sessions.length) {
+    container.innerHTML = `<div style="padding:20px;text-align:center;color:#64748b;font-size:13px;">No conversations yet</div>`;
+    return;
+  }
+  container.innerHTML = sessions.map(s => `
+    <div class="chat-item ${s.id === activeId ? 'active' : ''}" onclick="switchSession('${s.id}')">
+      <div>💬</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(s.title)}</div>
+      </div>
+      <button onclick="deleteSession('${s.id}',event)" style="background:none;border:none;color:#64748b;cursor:pointer;padding:2px 4px;">✕</button>
+    </div>
+  `).join('');
+}
+
+function switchSession(id) {
+  activeId = id;
+  saveSessions();
+  renderSidebar();
+  renderMessages();
+}
+
+function deleteSession(id, e) {
+  e.stopPropagation();
+  sessions = sessions.filter(s => s.id !== id);
+  if (activeId === id) activeId = sessions[0]?.id || null;
+  saveSessions();
+  renderSidebar();
+  renderMessages();
+}
+
+function getActiveSession() {
+  return sessions.find(s => s.id === activeId);
+}
+
+function renderMessages() {
+  const session = getActiveSession();
+  const container = document.getElementById('messages');
+
+  if (!session || !session.messages.length) {
+    container.innerHTML = `
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;">
+        <div style="font-size:60px;margin-bottom:16px;">🤖</div>
+        <h2 style="font-size:26px;margin-bottom:8px;">Hey, I'm Nova!</h2>
+        <p style="color:#8ea2c9;max-width:420px;">Ask me anything about your tasks, habits, or day planning.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = session.messages.map(m => `
+    <div style="display:flex;gap:12px;${m.role==='user'?'flex-direction:row-reverse':''}">
+      <div style="width:32px;height:32px;border-radius:50%;background:${m.role==='user'?'#334155':'linear-gradient(135deg,#5ea2ff,#7b61ff)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        ${m.role==='user'?'👤':'🤖'}
+      </div>
+      <div style="max-width:75%;">
+        <div style="background:${m.role==='user'?'#1e3a6e':'rgba(17,24,39,0.9)'};padding:12px 16px;border-radius:18px;border-top-${m.role==='user'?'right':'left'}-radius:4px;">
+          ${m.role==='user' ? escHtml(m.content) : formatAI(m.content)}
+        </div>
+        <div style="font-size:11px;color:#64748b;margin-top:4px;text-align:${m.role==='user'?'right':'left'};">${new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+    </div>
+  `).join('');
+  scrollToBottom();
+}
+
+function formatAI(text) {
+  return escHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function scrollToBottom() {
+  const el = document.getElementById('messages');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ================== SEND MESSAGE ==================
+async function sendMessage() {
+  if (isStreaming) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!activeId) newChat();
+  const session = getActiveSession();
+
+  session.messages.push({ role: 'user', content: text, ts: Date.now() });
+  if (session.title === "New conversation") session.title = text.substring(0, 40) + (text.length > 40 ? '...' : '');
+  session.updatedAt = Date.now();
+  saveSessions();
+  renderSidebar();
+  renderMessages();
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  const typingId = 'typing-' + uid();
+  document.getElementById('messages').innerHTML += `
+    <div class="bubble-row ai" id="${typingId}">
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#5ea2ff,#7b61ff);display:flex;align-items:center;justify-content:center;">🤖</div>
+      <div><div class="bubble ai"><span style="opacity:0.6;">Nova is thinking…</span></div></div>
+    </div>`;
+  scrollToBottom();
+
+  isStreaming = true;
+  document.getElementById('nova-status').textContent = '● Thinking...';
+
+  try {
+    const token = localStorage.getItem("nova_token");
+    const res = await fetch(`${API_BASE}/chat-stream`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": token ? `Bearer ${token}` : ""
+      },
+      body: JSON.stringify({ message: text })
+    });
+
+    if (!res.ok) throw new Error("Failed to get response");
+
+    document.getElementById(typingId)?.remove();
+
+    const aiId = 'ai-' + uid();
+    document.getElementById('messages').innerHTML += `
+      <div class="bubble-row ai" id="${aiId}">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#5ea2ff,#7b61ff);display:flex;align-items:center;justify-content:center;">🤖</div>
+        <div><div class="bubble ai" id="${aiId}-content"></div></div>
+      </div>`;
+
+    const contentEl = document.getElementById(`${aiId}-content`);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let fullResponse = '';
+
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      fullResponse += decoder.decode(value, {stream: true});
+      contentEl.innerHTML = formatAI(fullResponse);
+      scrollToBottom();
+    }
+
+    session.messages.push({ role: 'assistant', content: fullResponse, ts: Date.now() });
+    session.updatedAt = Date.now();
+    saveSessions();
+    renderSidebar();
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById(typingId)?.remove();
+    document.getElementById('messages').innerHTML += `
+      <div class="bubble-row ai">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#5ea2ff,#7b61ff);display:flex;align-items:center;justify-content:center;">🤖</div>
+        <div><div class="bubble ai">Sorry, I couldn't connect. Please check if the backend is running.</div></div>
+      </div>`;
+  } finally {
+    isStreaming = false;
+    document.getElementById('nova-status').textContent = '● Online';
+    scrollToBottom();
+  }
+}
+
+function clearCurrentChat() {
+  const session = getActiveSession();
+  if (session) {
+    session.messages = [];
+    saveSessions();
+    renderMessages();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// ================== INIT ==================
+// Show which user's data we're displaying
+const userId = getUserId();
+const label = document.getElementById('user-badge-label');
+if (userId && userId !== 'anonymous') {
+  label.textContent = userId.length > 28 ? userId.substring(0, 28) + '…' : userId;
+} else {
+  label.textContent = 'Guest (not logged in)';
+}
+
+loadSessions();
+if (!sessions.length) newChat();
+renderSidebar();
+renderMessages();
+</script>
+</body>
+</html>

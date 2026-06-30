@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova — Daily Brief</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* ══════════════════════════════════════
+       BRIEF PAGE — matches Evening Reflection
+       ══════════════════════════════════════ */
+
+    /* ── Hero Card ── */
+    .brief-hero {
+      background: linear-gradient(135deg, #0f1e3d 0%, #0d1a2e 55%, #080f1e 100%);
+      border: 1px solid rgba(79,142,247,0.18);
+      border-radius: 20px;
+      padding: 36px 40px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .brief-hero-inner {
+      display: flex;
+      align-items: stretch;
+      gap: 32px;
+    }
+    .brief-hero-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .brief-hero::before {
+      content: "";
+      position: absolute;
+      width: 520px; height: 520px;
+      right: -100px; top: -140px;
+      background: radial-gradient(circle, rgba(79,142,247,0.14), transparent 68%);
+      filter: blur(50px);
+      pointer-events: none;
+    }
+    .brief-hero::after {
+      content: "";
+      position: absolute;
+      bottom: -60px; left: 80px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(56,217,169,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* brief-top-row removed — layout now via brief-hero-inner */
+
+    /* time badge */
+    .brief-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(79,142,247,0.10);
+      border: 1px solid rgba(79,142,247,0.25);
+      border-radius: 24px;
+      padding: 6px 16px;
+      font-size: 12.5px;
+      color: #6ba3fa;
+      margin-bottom: 18px;
+      letter-spacing: 0.03em;
+    }
+    .brief-time-dot {
+      width: 7px; height: 7px;
+      background: #4f8ef7;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: briefBlink 2s infinite;
+    }
+    @keyframes briefBlink {
+      0%,100%{opacity:1} 50%{opacity:.25}
+    }
+
+    /* greeting */
+    .brief-greeting-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      color: #e8edf5;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+    .brief-greeting-sub {
+      font-size: 14px;
+      color: #4a6080;
+      margin-bottom: 0;
+    }
+    .brief-insight { flex: 1; }
+
+    /* ── Weather card — right side (matches Evening page style) ── */
+    .brief-weather-chip {
+      background: rgba(14, 18, 38, 0.95);
+      border: 1px solid rgba(99,132,199,0.14);
+      border-radius: 18px;
+      width: 230px;
+      flex-shrink: 0;
+      padding: 22px 18px 18px;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    /* big icon centered */
+    .brief-w-icon {
+      font-size: 48px;
+      line-height: 1;
+      margin-bottom: 8px;
+      display: block;
+    }
+    /* large temp */
+    .brief-w-temp {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px; font-weight: 700;
+      color: #ffffff;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    /* bold city */
+    .brief-w-city {
+      font-size: 12px; font-weight: 700;
+      color: #c8d8f0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
+    }
+    /* description line */
+    .brief-w-desc {
+      font-size: 12px;
+      color: #5a7399;
+      margin-bottom: 14px;
+    }
+    /* divider before rows */
+    .brief-w-divider {
+      height: 1px;
+      background: rgba(99,132,199,0.1);
+      margin-bottom: 10px;
+    }
+    /* detail rows — left label, right value */
+    .brief-w-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      text-align: left;
+    }
+    .brief-w-label { font-size: 11.5px; color: #3e5070; }
+    .brief-w-value { font-size: 11.5px; color: #8aa0c0; font-weight: 600; }
+    /* loading */
+    .brief-weather-loading {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 8px;
+    }
+
+    /* ── Divider ── */
+    .brief-divider {
+      height: 1px;
+      background: rgba(79,142,247,0.1);
+      margin: 0 0 26px;
+    }
+
+    /* ── AI insight label ── */
+    .brief-ai-label {
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4f8ef7;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brief-ai-label::after {
+      content:''; flex:1; height:1px; background:rgba(79,142,247,0.18);
+    }
+
+    /* ── Insight text ── */
+    .brief-insight {
+      font-size: 15px;
+      line-height: 2;
+      color: #b0c2dc;
+      min-height: 64px;
+    }
+    .brief-insight br { display:block; margin-bottom:4px; }
+
+    /* ── Skeletons ── */
+    .brief-skeleton {
+      height: 14px;
+      background: linear-gradient(90deg,
+        rgba(99,132,199,.07) 25%,
+        rgba(99,132,199,.15) 50%,
+        rgba(99,132,199,.07) 75%);
+      background-size: 200% 100%;
+      border-radius: 6px;
+      animation: shimmer 1.4s infinite;
+      margin-bottom: 9px;
+    }
+    @keyframes shimmer {
+      0%{background-position:200% 0} 100%{background-position:-200% 0}
+    }
+
+    /* ── Stats row ── */
+    .brief-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .brief-stat-chip {
+      background: var(--surface, #0d1626);
+      border: 1px solid rgba(99,132,199,0.1);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      transition: border-color .2s, transform .2s;
+    }
+    .brief-stat-chip:hover { border-color:rgba(99,132,199,.28); transform:translateY(-2px); }
+    .brief-stat-val {
+      font-family:'Syne',sans-serif;
+      font-size:30px; font-weight:700;
+      line-height:1; margin-bottom:7px;
+    }
+    .brief-stat-lbl {
+      font-size:11px; color:#3e5070;
+      text-transform:uppercase; letter-spacing:.07em;
+    }
+    .brief-stat-blue  .brief-stat-val { color:#4f8ef7; }
+    .brief-stat-yellow .brief-stat-val { color:#fcc419; }
+    .brief-stat-red   .brief-stat-val { color:#ff6b6b; }
+    .brief-stat-green .brief-stat-val { color:#38d9a9; }
+
+    /* ── Two-col ── */
+    .brief-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* ── Focus card ── */
+    .brief-focus-card {
+      background: var(--surface, #0d1626);
+      border: 1px solid rgba(79,142,247,0.13);
+      border-radius: 18px;
+      padding: 24px 26px;
+    }
+    .brief-focus-header {
+      display:flex; align-items:center; gap:12px; margin-bottom:18px;
+    }
+    .brief-focus-icon {
+      width:34px; height:34px;
+      border-radius:11px;
+      background:rgba(79,142,247,0.12);
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; flex-shrink:0;
+    }
+    .brief-section-title {
+      font-size:12.5px; font-weight:600;
+      color:#6a7fa0;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .brief-task-item {
+      display:flex; align-items:center; gap:12px;
+      padding:11px 0;
+      border-bottom:1px solid rgba(99,132,199,0.07);
+    }
+    .brief-task-item:last-child { border-bottom:none; padding-bottom:0; }
+    .brief-task-num {
+      width:26px; height:26px;
+      border-radius:50%;
+      border:1.5px solid rgba(79,142,247,0.28);
+      display:flex; align-items:center; justify-content:center;
+      font-size:11px; color:#4f8ef7; font-weight:700; flex-shrink:0;
+    }
+    .brief-task-name {
+      font-size:14px; color:#c0d0e4;
+      flex:1; white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis;
+    }
+    .brief-task-glow {
+      font-weight:700;
+      background:linear-gradient(90deg,#4f8ef7,#38d9a9);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+
+    /* ── Mood card ── */
+    .brief-mood-card {
+      background: var(--surface, #0d1626);
+      border: 1px solid rgba(99,132,199,0.11);
+      border-radius: 18px;
+      padding: 24px 26px;
+    }
+    .brief-mood-row { display:flex; gap:10px; margin-bottom:18px; }
+    .brief-mood-btn {
+      flex:1; padding:11px 6px;
+      border-radius:13px;
+      border:1.5px solid rgba(99,132,199,0.12);
+      background:transparent; cursor:pointer;
+      text-align:center; font-size:20px;
+      transition:all .2s;
+      display:flex; flex-direction:column;
+      align-items:center; gap:5px; color:var(--text,#e0e8f4);
+    }
+    .brief-mood-btn:hover {
+      border-color:rgba(79,142,247,.4);
+      background:rgba(79,142,247,.06);
+    }
+    .brief-mood-btn.selected {
+      border-color:#4f8ef7;
+      background:rgba(79,142,247,.1);
+    }
+    .brief-mood-label {
+      font-size:10px; color:#3e5070;
+      display:block; font-family:'DM Sans',sans-serif;
+    }
+    .brief-quote-block {
+      background:rgba(79,142,247,.05);
+      border-left:2px solid rgba(79,142,247,.28);
+      border-radius:0 9px 9px 0;
+      padding:13px 15px;
+    }
+    .brief-quote-text {
+      font-size:12.5px; color:#4a6080;
+      line-height:1.65; font-style:italic;
+      transition:opacity .25s, transform .25s;
+    }
+
+    /* ── AI heading inside insight ── */
+    .brief-ai-heading {
+      font-size:12px;
+      text-transform:uppercase; letter-spacing:.08em;
+      color:#4f8ef7; margin:16px 0 8px; font-weight:700;
+    }
+    .brief-highlight { color:#fff; font-weight:700; }
+
+    /* ── Error ── */
+    .brief-error {
+      padding:14px 16px; color:#ff6b6b; font-size:13px;
+      background:rgba(255,107,107,.06); border-radius:10px;
+      border:1px solid rgba(255,107,107,.18);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width:900px) {
+      .brief-two-col { grid-template-columns:1fr; }
+      .brief-stats-row { grid-template-columns:repeat(2,1fr); }
+      .brief-greeting-text { font-size:26px; }
+      .brief-hero { padding:28px 22px; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div>
+        <div class="page-title">Daily Brief</div>
+        <div class="page-subtitle" id="brief-subtitle">Loading...</div>
+      </div>
+      <div class="topbar-right">
+        
+        <button class="btn btn-primary" onclick="window.location.href='index.html'">← Back to Dashboard</button>
+      </div>
+    </div>
+
+    <!-- ════ HERO ════ -->
+    <div class="brief-hero">
+      <div class="brief-hero-inner">
+
+        <!-- LEFT: badge + greeting + divider + insight -->
+        <div class="brief-hero-left">
+          <div class="brief-time-badge">
+            <span class="brief-time-dot"></span>
+            <span id="brief-datetime">Loading…</span>
+          </div>
+          <div class="brief-greeting-text" id="brief-greeting">Good morning ✦</div>
+          <div class="brief-greeting-sub">Here's your personalized plan for today</div>
+
+          <div class="brief-divider"></div>
+
+          <div class="brief-ai-label">✦ Nova's morning insight</div>
+          <div class="brief-insight" id="brief-insight">
+            <div class="brief-skeleton" style="width:92%"></div>
+            <div class="brief-skeleton" style="width:78%"></div>
+            <div class="brief-skeleton" style="width:60%"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: weather card, full height -->
+        <div class="brief-weather-chip" id="brief-weather">
+          <div class="brief-weather-loading">
+            <div class="brief-skeleton" style="width:52px;height:52px;border-radius:50%"></div>
+            <div class="brief-skeleton" style="width:80px;height:24px;border-radius:6px"></div>
+            <div class="brief-skeleton" style="width:120px;height:11px;border-radius:5px"></div>
+            <div class="brief-skeleton" style="width:100px;height:10px;border-radius:5px"></div>
+            <div style="width:100%;height:1px;background:rgba(99,132,199,0.1);margin:6px 0"></div>
+            <div class="brief-skeleton" style="width:100%;height:10px;border-radius:5px"></div>
+            <div class="brief-skeleton" style="width:100%;height:10px;border-radius:5px"></div>
+            <div class="brief-skeleton" style="width:100%;height:10px;border-radius:5px"></div>
+            <div class="brief-skeleton" style="width:100%;height:10px;border-radius:5px"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ════ FOCUS + MOOD ════ -->
+    <div class="brief-two-col">
+
+      <!-- Today's focus -->
+      <div class="brief-focus-card">
+        <div class="brief-focus-header">
+          <div class="brief-focus-icon">🎯</div>
+          <div class="brief-section-title">Today's Focus</div>
+        </div>
+        <div id="brief-top-tasks">
+          <div class="brief-skeleton" style="height:42px"></div>
+          <div class="brief-skeleton" style="height:42px;margin-top:10px"></div>
+          <div class="brief-skeleton" style="height:42px;margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- Mood -->
+      <div class="brief-mood-card">
+        <div class="brief-section-title" style="margin-bottom:18px">How are you feeling?</div>
+        <div class="brief-mood-row">
+          <button class="brief-mood-btn" onclick="briefSelectMood(this)" data-mood="tired">
+            😴<span class="brief-mood-label">Tired</span>
+          </button>
+          <button class="brief-mood-btn" onclick="briefSelectMood(this)" data-mood="okay">
+            😐<span class="brief-mood-label">Okay</span>
+          </button>
+          <button class="brief-mood-btn" onclick="briefSelectMood(this)" data-mood="good">
+            😊<span class="brief-mood-label">Good</span>
+          </button>
+          <button class="brief-mood-btn" onclick="briefSelectMood(this)" data-mood="fired-up">
+            🔥<span class="brief-mood-label">Fired up</span>
+          </button>
+        </div>
+        <div class="brief-quote-block">
+          <div class="brief-quote-text" id="brief-quote">
+            "Select a mood above to get your quote ✦"
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<script src="auth.js"></script>
+<script src="app.js"></script>
+
+<script>
+/* ════════════════════════════════
+   UTILITIES
+   ════════════════════════════════ */
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function setStat(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerText = (val !== undefined && val !== null) ? val : "—";
+}
+function showInsightError(msg) {
+  document.getElementById("brief-insight").innerHTML =
+    `<div class="brief-error">⚠ ${escHtml(msg)}</div>`;
+}
+function showTasksError(msg) {
+  document.getElementById("brief-top-tasks").innerHTML =
+    `<div class="brief-error">⚠ ${escHtml(msg)}</div>`;
+}
+function showInsightSkeleton() {
+  document.getElementById("brief-insight").innerHTML = `
+    <div class="brief-skeleton" style="width:92%"></div>
+    <div class="brief-skeleton" style="width:78%"></div>
+    <div class="brief-skeleton" style="width:60%"></div>`;
+}
+function showTasksSkeleton() {
+  document.getElementById("brief-top-tasks").innerHTML = `
+    <div class="brief-skeleton" style="height:42px"></div>
+    <div class="brief-skeleton" style="height:42px;margin-top:10px"></div>
+    <div class="brief-skeleton" style="height:42px;margin-top:10px"></div>`;
+}
+
+/* ════════════════════════════════
+   RENDER INSIGHT
+   ════════════════════════════════ */
+function renderInsight(text, tasks=[]) {
+  let html = text
+    .replace(/^✦ (.*)$/gm, '<div class="brief-ai-heading">$1</div>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong class="brief-highlight">$1</strong>');
+  tasks.forEach(t => {
+    if (!t?.title) return;
+    const esc = t.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    html = html.replace(new RegExp(esc,'gi'),
+      `<span class="brief-task-glow">${t.title}</span>`);
+  });
+  document.getElementById("brief-insight").innerHTML = html.replace(/\n/g,"<br>");
+}
+
+/* ════════════════════════════════
+   DATE / TIME / GREETING
+   ════════════════════════════════ */
+function updateDateTime() {
+  const now  = new Date();
+  const date = now.toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" });
+  const time = now.toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" });
+  const hour = now.getHours();
+
+  const greetingEl  = document.getElementById("brief-greeting");
+  const datetimeEl  = document.getElementById("brief-datetime");
+  const subtitleEl  = document.getElementById("brief-subtitle");
+
+  let greet = "Good morning ✦";
+  if (hour >= 12 && hour < 17) greet = "Good afternoon ✦";
+  else if (hour >= 17)         greet = "Good evening ✦";
+
+  if (greetingEl) greetingEl.innerText = greet;
+  if (datetimeEl) datetimeEl.innerText = `${date} · ${time}`;
+  if (subtitleEl) subtitleEl.innerText = `${date} · ${time}`;
+}
+
+/* ════════════════════════════════
+   WEATHER
+   ════════════════════════════════ */
+function getWeatherIcon(condition) {
+  const c = condition.toLowerCase();
+  if (c.includes("rain") || c.includes("drizzle")) return "🌧️";
+  if (c.includes("thunder") || c.includes("storm"))  return "⛈️";
+  if (c.includes("snow"))   return "❄️";
+  if (c.includes("mist") || c.includes("fog") || c.includes("haze")) return "🌫️";
+  if (c.includes("cloud"))  return "☁️";
+  if (c.includes("clear"))  return "☀️";
+  return "🌡️";
+}
+
+async function loadWeather(lat = null, lon = null) {
+  const url = (lat && lon)
+    ? `${API}/weather/coords?lat=${lat}&lon=${lon}`  // ✅ real GPS coords
+    : `${API}/weather`;                               // fallback
+
+  const chip = document.getElementById("brief-weather");
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const d = await res.json();
+
+    const icon       = getWeatherIcon(d.condition);
+    const tempRound  = Math.round(d.temp);
+    const feelsRound = Math.round(d.feels_like);
+    const tempMax    = d.temp_max  != null ? Math.round(d.temp_max)  : tempRound;
+    const tempMin    = d.temp_min  != null ? Math.round(d.temp_min)  : tempRound;
+    const humidity   = d.humidity  != null ? d.humidity  : "—";
+    const windSpeed  = d.wind      != null ? d.wind      : "—";
+    const desc       = d.description
+      ? d.description.replace(/\b\w/g, c => c.toUpperCase())
+      : d.condition;
+    const cityName   = d.country ? `${d.city}, ${d.country}` : d.city;
+
+    let humidLabel = "";
+    if (humidity !== "—") {
+      if      (humidity < 30) humidLabel = "Dry";
+      else if (humidity < 60) humidLabel = "Comfortable";
+      else if (humidity < 80) humidLabel = "Humid";
+      else                    humidLabel = "Very Humid";
+    }
+
+    let windLabel = "";
+    if (windSpeed !== "—") {
+      const ws = parseFloat(windSpeed);
+      if      (ws < 0.3)  windLabel = "Calm";
+      else if (ws < 1.6)  windLabel = "Light air";
+      else if (ws < 3.4)  windLabel = "Light breeze";
+      else if (ws < 5.5)  windLabel = "Gentle breeze";
+      else if (ws < 8.0)  windLabel = "Moderate breeze";
+      else if (ws < 10.8) windLabel = "Fresh breeze";
+      else                windLabel = "Strong breeze";
+    }
+
+    chip.innerHTML = `
+      <span class="brief-w-icon">${icon}</span>
+      <div class="brief-w-temp">${tempRound}°C</div>
+      <div class="brief-w-city">${escHtml(cityName)}</div>
+      <div class="brief-w-desc">${escHtml(desc)}</div>
+      <div class="brief-w-divider"></div>
+      <div class="brief-w-row">
+        <span class="brief-w-label">Feels like</span>
+        <span class="brief-w-value">${feelsRound}°C</span>
+      </div>
+      <div class="brief-w-row">
+        <span class="brief-w-label">High / Low</span>
+        <span class="brief-w-value">${tempMax}° / ${tempMin}°</span>
+      </div>
+      <div class="brief-w-row">
+        <span class="brief-w-label">Humidity</span>
+        <span class="brief-w-value">${humidity}%${humidLabel ? ' · ' + humidLabel : ''}</span>
+      </div>
+      <div class="brief-w-row">
+        <span class="brief-w-label">Wind</span>
+        <span class="brief-w-value">${windSpeed} m/s${windLabel ? ' · ' + windLabel : ''}</span>
+      </div>`;
+
+  } catch(err) {
+    console.error("Weather error:", err);
+    chip.innerHTML = `
+      <span class="brief-w-icon">🌡️</span>
+      <div class="brief-w-temp" style="color:#5a7399;font-size:20px">—°C</div>
+      <div class="brief-w-desc" style="color:#3e5070">Unavailable</div>`;
+  }
+}
+/* ════════════════════════════════
+   MOOD QUOTES
+   ════════════════════════════════ */
+const MOOD_QUOTES = {
+  tired:      ["Rest if you must, but don't quit. Even slow progress is progress. 🌙","Low energy today is not low potential. Be gentle with yourself.","The fact that you're here means you haven't given up. That's everything."],
+  okay:       ["Okay is a great starting point. One task done beats ten planned. 💪","Steady and consistent beats brilliant and inconsistent.","Average days are the backbone of every success story."],
+  good:       ["A good mood is your superpower today. ✨","You're in a great headspace — use it wisely.","Feeling good is rare. Pour it into meaningful work."],
+  "fired-up": ["That energy is rare — use it wisely. 🔥","You're unstoppable today.","The world belongs to those who show up fired up."]
+};
+const moodIdx = { tired:-1, okay:-1, good:-1, "fired-up":-1 };
+
+function briefSelectMood(btn) {
+  document.querySelectorAll(".brief-mood-btn").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  const mood   = btn.dataset.mood;
+  const quotes = MOOD_QUOTES[mood] || MOOD_QUOTES.okay;
+  let idx;
+  do { idx = Math.floor(Math.random() * quotes.length); }
+  while (idx === moodIdx[mood] && quotes.length > 1);
+  moodIdx[mood] = idx;
+
+  const qEl = document.getElementById("brief-quote");
+  qEl.style.opacity = "0";
+  setTimeout(() => {
+    qEl.textContent = `"${quotes[idx]}"`;
+    qEl.style.opacity = "1";
+  }, 200);
+}
+
+/* ════════════════════════════════
+   LOAD TASKS + STATS
+   ════════════════════════════════ */
+async function loadBriefData() {
+  showTasksSkeleton();
+  try {
+    const res = await apiFetch(`${API}/daily-brief/data`);
+    if (!res.ok) { showTasksError(`Backend error ${res.status}`); return; }
+    const data = await res.json();
+    window.briefTasks = data.top_tasks || [];
+
+    const s = data.stats || {};
+    setStat("brief-pending",   s.total_pending);
+    setStat("brief-due-today", s.due_today);
+    setStat("brief-overdue",   s.overdue);
+    setStat("brief-done-today",s.completed_today);
+
+    const tasksEl = document.getElementById("brief-top-tasks");
+    if (!data.top_tasks?.length) {
+      tasksEl.innerHTML = `<div style="padding:22px;text-align:center;color:#3e5070">🎉 No pending tasks — all clear!</div>`;
+      return;
+    }
+    tasksEl.innerHTML = data.top_tasks.map((t,i) => `
+      <div class="brief-task-item">
+        <div class="brief-task-num">${i+1}</div>
+        <div class="brief-task-name">${escHtml(t.title||"Untitled")}</div>
+        <span class="priority-pill ${t.priority||"medium"}">${t.priority||"medium"}</span>
+      </div>`).join("");
+  } catch(err) {
+    console.error(err);
+    showTasksError("Cannot reach backend.");
+  }
+}
+
+/* ════════════════════════════════
+   LOAD INSIGHT STREAM
+   ════════════════════════════════ */
+async function loadBriefInsight() {
+  showInsightSkeleton();
+  try {
+    const res = await apiFetch(`${API}/daily-brief/stream`, { method:"POST" });
+    if (!res.ok) { showInsightError(`Backend error ${res.status}`); return; }
+    if (!res.body) { showInsightError("No stream received."); return; }
+
+    document.getElementById("brief-insight").innerHTML = "";
+
+    const reader  = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "", out = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream:true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const raw = line.replace("data:","").trim();
+        if (!raw || raw === "[DONE]") continue;
+        try {
+          const d = JSON.parse(raw);
+          if (d.insight) { out = d.insight; renderInsight(out, window.briefTasks||[]); }
+          if (d.quote) { document.getElementById("brief-quote").innerText = `"${d.quote}"`; }
+        } catch(e) { console.error("Stream parse error:", e); }
+      }
+    }
+    renderInsight(out, window.briefTasks||[]);
+  } catch(err) {
+    console.error(err);
+    showInsightError("Stream interrupted.");
+  }
+}
+
+/* ════════════════════════════════
+   MAIN ENTRY
+   ════════════════════════════════ */
+async function loadBrief() {
+  updateDateTime();
+
+  // Get real location first, then load everything
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        await Promise.all([
+          loadBriefData(),
+          loadBriefInsight(),
+          loadWeather(pos.coords.latitude, pos.coords.longitude)  // ✅ real coords
+        ]);
+      },
+      async () => {
+        // User denied location — fall back to IP detection
+        await Promise.all([
+          loadBriefData(),
+          loadBriefInsight(),
+          loadWeather(null, null)
+        ]);
+      }
+    );
+  } else {
+    await Promise.all([
+      loadBriefData(),
+      loadBriefInsight(),
+      loadWeather(null, null)
+    ]);
+  }
+}
+setInterval(updateDateTime, 60000);
+window.addEventListener("DOMContentLoaded", loadBrief);
+</script>
+</body>
+</html>
