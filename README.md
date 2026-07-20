@@ -1,13 +1,51 @@
-# 🚀 Nova
+<p align="center">
+  <img src="assets/banner.png" alt="Nova Banner" width="100%">
+</p>
 
-> **Your AI-Powered Personal Operating System**
+<h1 align="center">🚀 Nova</h1>
+
+<h3 align="center">
+Your AI-Powered Personal Operating System
+</h3>
+<p align="center">
+
+<img src="https://img.shields.io/badge/Python-Programming-blue?style=for-the-badge&logo=python&logoColor=white">
+
+<img src="https://img.shields.io/badge/Grok-AI-black?style=for-the-badge">
+
+<img src="https://img.shields.io/badge/HTML-Frontend-E34F26?style=for-the-badge&logo=html5&logoColor=white">
+
+<img src="https://img.shields.io/badge/CSS-Styling-1572B6?style=for-the-badge&logo=css3&logoColor=white">
+
+<img src="https://img.shields.io/badge/JavaScript-Logic-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black">
+
+</p>
+<p align="center">
+<a href="#-why-i-built-nova">Why Nova</a> •
+<a href="#-current-features">Features</a> •
+<a href="#-technologies">Tech Stack</a> •
+<a href="#-future-roadmap">Roadmap</a> •
+<a href="#-screenshots">Screenshots</a>
+</p>
+
+---
+> 
 
 Nova is an intelligent productivity and personal management application designed to help students and professionals organize their life, stay consistent, and make smarter daily decisions with the assistance of Artificial Intelligence.
 
 Unlike a traditional to-do list, Nova combines task management, habit building, daily reflections, reminders, and an AI assistant into one unified platform.
 
 ---
+# 🚀 Project Highlights
 
+- 🤖 AI-powered productivity assistant
+- 📋 Smart task management
+- ✅ Habit tracker with analytics
+- 🌅 Morning planning dashboard
+- 🌙 End-of-day reflection
+- 🎯 Focus mode
+- 👤 Multi-user accounts
+- 💡 Built with Python and AI
 # 🎯 Why I Built Nova
 
 Nova is my flagship software engineering and AI project.
@@ -99,11 +137,15 @@ The assistant can help users:
 
 # 🛠 Technologies
 
-(Current Version)
-
-* Python
-* Grok API
-* Git & GitHub
+| Technology | Purpose |
+|------------|---------|
+| Python | Core application logic |
+| HTML | User interface |
+| CSS | Styling |
+| JavaScript | Interactive features |
+| Grok API | AI assistant |
+| Git | Version control |
+| GitHub | Repository hosting |
 
 (More technologies will be added as the project evolves.)
 
@@ -210,3 +252,26 @@ This repository documents that journey from the very first version to a fully-fe
 ### Productivity Insights
 
 ![Reflection 3](assets/screenshots/reflection-3.png)
+---
+
+# 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+# 📬 Contact
+
+💼 LinkedIn: https://www.linkedin.com/in/komal-sharafat-93697538b/
+
+📧 Email: komalsharafat0@gmail.com
+
+---
+
+<p align="center">
+
+⭐ If you like this project, consider giving it a star!
+
+Built with ❤️ by **Komal Sharafat**
+
+</p>
