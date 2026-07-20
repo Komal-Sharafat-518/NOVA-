@@ -133,6 +133,8 @@ Every week I improve it by adding new features, fixing bugs, and applying the ne
 This repository documents that journey from the very first version to a fully-featured AI-powered personal operating system.
 
 
+# 📸 Screenshots
+
 ## 🏠 Dashboard
 
 ![Dashboard](assets/screenshots/dashboard.png)
@@ -153,7 +155,7 @@ This repository documents that journey from the very first version to a fully-fe
 
 ## ☀️ Daily Brief
 
-![Daily Brief](assets/screenshots/daily-brief.png)
+![Daily Brief](assets/screenshots/daily%20brief.png)
 
 ---
 
@@ -179,13 +181,13 @@ This repository documents that journey from the very first version to a fully-fe
 
 ### Habit Statistics
 
-![Habit Statistics](assets/screenshots/habit-statistics.png)
+![Habit Statistics](assets/screenshots/habit%20statistics.png)
 
 ---
 
-## 🤖 NOVA AI Chatbot
+## 🤖 NOVA Chatbot
 
-![NOVA Chatbot](assets/screenshots/NOVA-chatbot.png)
+![NOVA Chatbot](assets/screenshots/NOVA%20chatbot.png)
 
 ---
 
@@ -199,7 +201,7 @@ This repository documents that journey from the very first version to a fully-fe
 
 ### Reflection Page
 
-![Reflection 1](assets/screenshots/reflection-1.png)
+![Reflection 1](assets/screenshots/reflection-1%20.png)
 
 ### Daily Summary
 
