@@ -131,19 +131,80 @@ Nova is an evolving project.
 Every week I improve it by adding new features, fixing bugs, and applying the new technologies I learn throughout my journey in Artificial Intelligence and Software Engineering.
 
 This repository documents that journey from the very first version to a fully-featured AI-powered personal operating system.
-## 📸 Dashboard
+
+
+## 🏠 Dashboard
 
 ![Dashboard](assets/screenshots/dashboard.png)
+
+---
+
+## 🔐 Login
+
 ![Login](assets/screenshots/login.png)
+
+---
+
+## 👥 Accounts
+
 ![Accounts](assets/screenshots/accounts.png)
-![Daily-Brief](assets/screenshots/daily-brief.png)
-![Focus](assets/screenshots/focus.png)
-![Habit](assets/screenshots/habit-1.png)
-![Habit](assets/screenshots/habit-2.png)
-![Habit](assets/screenshots/habit-heatmap.pngpng)
-![Habit](assets/screenshots/habit-statistics.png)
-![NOVA-Chatbot]![Habit](assets/screenshots/NOVA-chatbot.png)
-![Tasks](assets/screenshots/tasks.png)
-![Reflection](assets/screenshots/reflection-1.png)
-![Reflection](assets/screenshots/reflection-2.png)
-![Reflection](assets/screenshots/reflection-3.png)
+
+---
+
+## ☀️ Daily Brief
+
+![Daily Brief](assets/screenshots/daily-brief.png)
+
+---
+
+## 🎯 Focus Mode
+
+![Focus Mode](assets/screenshots/focus.png)
+
+---
+
+## ✅ Habit Tracker
+
+### Habit Dashboard
+
+![Habit Dashboard](assets/screenshots/habit-1.png)
+
+### Habit Progress
+
+![Habit Progress](assets/screenshots/habit-2.png)
+
+### Habit Heatmap
+
+![Habit Heatmap](assets/screenshots/habit-heatmap.png)
+
+### Habit Statistics
+
+![Habit Statistics](assets/screenshots/habit-statistics.png)
+
+---
+
+## 🤖 NOVA AI Chatbot
+
+![NOVA Chatbot](assets/screenshots/NOVA-chatbot.png)
+
+---
+
+## 📋 Task Manager
+
+![Task Manager](assets/screenshots/tasks.png)
+
+---
+
+## 🌙 End-of-Day Reflection
+
+### Reflection Page
+
+![Reflection 1](assets/screenshots/reflection-1.png)
+
+### Daily Summary
+
+![Reflection 2](assets/screenshots/reflection-2.png)
+
+### Productivity Insights
+
+![Reflection 3](assets/screenshots/reflection-3.png)
